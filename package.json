@@ -53,16 +53,17 @@
     "README_EN.md",
     "docs/DESIGN.md",
     "THIRD-PARTY-NOTICES.md",
-    "config.example.json"
+    "config.example.json",
+    "docs/2A-MAINTENANCE.md"
   ],
   "optionalDependencies": {
     "onnxruntime-node": "^1.20.0"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aureth-labs/dsh-aurabot-qq.git"
+    "url": "git+https://github.com/xlive2233/dsh-aurabot.git"
   },
-  "homepage": "https://github.com/aureth-labs/dsh-aurabot-qq",
+  "homepage": "https://github.com/xlive2233/dsh-aurabot",
   "engines": {
     "node": ">=22.13.0"
   }
