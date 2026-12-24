@@ -1,4 +1,4 @@
-/** 每轮生成一行本机时间；按 2A 规则 2 属易变临时事实，注册为动态 context，不作为常驻 section（旧 #79：不要并入常驻提示词）。 */
+/** 每轮生成一行本机时间；由本轮请求体尾部注入，不要注册为常驻 section 或动态 context（避免重发 runtime-context）。 */
 export function currentTimeLine(now = new Date()) {
   const pad = (n) => String(n).padStart(2, '0')
   const h = now.getHours()

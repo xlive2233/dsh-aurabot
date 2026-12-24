@@ -7,7 +7,7 @@
 #    - aurabot-social ：群聊 / 其他人私聊，没有任何本地工具（shell / 文件 / 网络），只有插件按会话挂的 QQ 工具
 #    - aurabot-subagent：插件内部委派给子智能体（hub.runSubagentTurn）时用——不带人格，只带本机操作工具，
 #      子级拿它自己的任务书干活（手机逛逛等），不继承 QQ 会话的工具组成
-#    2A 归类：人格正文与规则集注册为常驻 section；同名 variable 仅做 prefix 模板 {{...}} 插值桥接；当前本机时间注册为动态 context。面板切换人格即时生效。
+#    2A 归类：人格正文与规则集注册为常驻 section；同名 variable 仅做 prefix 模板 {{...}} 插值桥接；当前本机时间放本轮请求体尾部，不注册为 context。面板切换人格即时生效。
 - insert:
     - id: aurabot
       name: dsh-aurabot-qq

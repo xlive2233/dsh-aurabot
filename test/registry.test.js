@@ -3,10 +3,12 @@
  *
  * 覆盖契约（@deepseek-ai/dsh-system-prompt，lib/types/index.d.ts）：
  * - section：常驻身份与稳定规则（人格正文、规则集）。
- * - context：易变、随准入刷新的临时运行时事实（当前本机时间、模块动态上下文）。
+ * - context：易变、随准入刷新的临时运行时事实（模块动态上下文）；当前本机时间已改放请求体，不注册 context。
  * - variable：仅做 {{variable}} 插值桥接，不独立承载提示词。
- * - 用户轮次内容（准入消息、媒体、发言者信息）不进入 section / context 注册表。
+ * - 用户轮次内容（准入消息、媒体、发言者信息、当前本机时间）不进入 section / context 注册表。
  * - 每个注册都走 ctx.effect，随 DSH HMR 正确撤销 / 重挂。
+ *
+ * 注：registerTimeContext 仅保留为兼容助手单测；运行期 hub 不调用它。
  */
 
 import test from 'node:test'
@@ -96,7 +98,7 @@ test('同名 variable 仅作 preset 模板插值桥接（2A 规则 5），不独
   }
 })
 
-test('当前本机时间注册为 context（易变临时事实，2A 规则 2）', () => {
+test('兼容助手仍可注册时间 context，但运行期 hub 不调用（时间改放请求体）', () => {
   const { calls, ctx } = makeRegistry()
   const result = registerTimeContext({ ctx, currentTimeText: () => currentTimeLine() })
 
@@ -109,7 +111,7 @@ test('当前本机时间注册为 context（易变临时事实，2A 规则 2）'
   assert.equal(result.contexts[0].kind, 'context')
 })
 
-test('时间 context 注册到 agent ctx 的 systemPrompt 实例，不触碰宿主服务实例（作用域回归）', () => {
+test('时间 context 兼容助手仍挂到 agent ctx，不触碰宿主服务实例（运行期无此注册）', () => {
   const makeService = () => ({ section: [], context: [], variable: [] })
   const agentService = makeService()
   const hostService = makeService()

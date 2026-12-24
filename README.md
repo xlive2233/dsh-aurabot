@@ -23,7 +23,7 @@
 ### 由来
 
 - 本仓库是上游 `aureth-labs/dsh-aurabot`（旧仓库名 `dsh-aurabot-qq`）的个人 Fork，当前适配基线对应生产部署的 v1.3.1。
-- 生产插件已按 DSH systemPrompt 2A 规则重构：常驻不变的人格、规则集和工具指引注册为 `section`；当前时间、运行时动态上下文等易变内容注册为 `context`；用户轮次消息留在请求体；已有 `section` 只能旧保新追加，不能替换或调整中间顺序。
+- 生产插件已按 DSH systemPrompt 2A 规则重构：常驻不变的人格、规则集和工具指引注册为 `section`；运行时动态上下文等易变内容注册为 `context`；用户轮次消息留在请求体（当前本机时间也放本轮请求体尾部，避免每分钟击穿整份 runtime-context）；已有 `section` 只能旧保新追加，不能替换或调整中间顺序。
 - 维护分支为 `2a/main`。分支与 Release 名称中的 `2a` 即指这套 systemPrompt 2A 适配。
 
 ### 目的

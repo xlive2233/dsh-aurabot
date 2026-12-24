@@ -3,8 +3,10 @@
  *
  * 2A 契约（权威来源：@deepseek-ai/dsh-system-prompt 的 lib/types/index.d.ts）：
  * - section：有序常驻系统提示词段。不常变、时刻生效的内容放这里——人格正文、规则集、稳定的工具使用指引。
- * - context：动态 runtime-context 快照（随准入刷新）。经常变、会失效的临时内容放这里——当前本机时间、
- *   会话静默/空闲间隔、有时效的心情状态、其他每轮变化的运行时事实；模块动态上下文提供方（api.context 汇聚）仍归属 context。
+ * - context：动态 runtime-context 快照（随准入刷新）。经常变、会失效的临时内容放这里——会话静默/空闲间隔、
+ *   有时效的心情状态、其他每轮变化的运行时事实；模块动态上下文提供方（api.context 汇聚）仍归属 context。
+ *   当前本机时间例外：它放本轮请求体尾部，不注册为 context（见 docs/2A-MAINTENANCE.md），
+ *   避免分钟级变化让整份 runtime-context 每轮失效、重复发送。
  * - 用户轮次内容（QQ 准入消息、引用图片/媒体、发言者信息）保持在请求体（agent.followup / 请求消息体），
  *   不注册进 section 或 context。
  * - variable 仅用于 {{variable}} 插值，不直接承载提示词内容。
@@ -31,7 +33,7 @@ export const SECTION_ORDER = {
 
 /**
  * 私有 context 顺序区间：避开内置 CONTEXT_ORDERS（100/110/115/120/200/210）。
- * 当前本机时间属易变临时事实，归 context。
+ * currentTime 仅作旧接口顺序值保留；当前 hub 不再注册时间 context。
  */
 export const CONTEXT_ORDER = {
   currentTime: 300,
@@ -89,7 +91,8 @@ export function registerPromptContributions({ ctx, registerVariable, texts }) {
 }
 
 /**
- * 注册本机时间动态上下文（2A 规则 2：当前本机时间是易变、随准入刷新的临时运行时事实）。
+ * 兼容保留的时间上下文注册助手（2A 初版使用；当前 hub 不调用，避免每轮重发 runtime-context）。
+ * 当前本机时间改由本轮请求体尾部注入，见 docs/2A-MAINTENANCE.md。
  *
  * @param {object} deps
  * @param {import("cordis").Context} deps.ctx
