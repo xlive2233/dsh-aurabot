@@ -1,0 +1,800 @@
+{
+  "enabled": false,
+  "dryRun": true,
+  "debug": false,
+  "setupDone": false,
+  "communityMigrated": {},
+  "botQQ": "<FILL_ME>",
+  "ownerQQ": "<FILL_ME>",
+  "ownerName": "主人",
+  "ownerLevel": "full",
+  "approvalNotify": true,
+  "notice": {
+    "enabled": true,
+    "approval": true,
+    "question": true,
+    "windowSec": 8,
+    "workspaces": {}
+  },
+  "qqApi": {
+    "enabled": true
+  },
+  "approvalViaQQ": true,
+  "approvalTimeoutSec": 300,
+  "profilePerms": {
+    "qqNickname": "owner",
+    "qqSignature": "owner",
+    "qqAvatar": "owner",
+    "biliSign": "owner",
+    "biliAvatar": "owner",
+    "biliComment": "owner",
+    "qqFriendRequest": "owner",
+    "whitelist": "owner",
+    "douyinBrowse": "owner",
+    "douyinLike": "owner",
+    "douyinComment": "owner",
+    "douyinShareOwner": "owner",
+    "douyinDm": "owner"
+  },
+  "capabilityAllow": {
+    "image": [],
+    "song": [],
+    "video": []
+  },
+  "commandAllow": {
+    "help": [],
+    "status": [],
+    "mood": [],
+    "reset": [],
+    "silent": [],
+    "active": [],
+    "model": [],
+    "sing": []
+  },
+  "longTasks": true,
+  "subagentBackground": false,
+  "allow": {
+    "private": [],
+    "groups": []
+  },
+  "gateway": "snowluma",
+  "workspaceDir": "<PATH_TO_DATA_DIR>",
+  "files": {
+    "enabled": true,
+    "maxMB": 50,
+    "imageByPath": true,
+    "dirs": []
+  },
+  "security": {
+    "dangerConfirm": true,
+    "ssrfMode": "strict",
+    "panelRemoteAccess": false,
+    "trustedProxy": "",
+    "publicHostname": ""
+  },
+  "browser": {
+    "useDshSidebar": false
+  },
+  "cost": {
+    "offPeak": false,
+    "offPeakHolidays": []
+  },
+  "update": {
+    "unstable": null
+  },
+  "snowluma": {
+    "dir": "C:\\Aurabot\\snowluma",
+    "autoStart": true,
+    "webuiPort": 15099,
+    "webuiPassword": "<FILL_ME>",
+    "passwordAuto": false,
+    "autoAttach": true,
+    "httpUrl": "<https://example.invalid>",
+    "wsUrl": "<https://example.invalid>",
+    "httpToken": "<FILL_ME>",
+    "wsToken": "<FILL_ME>"
+  },
+  "model": {
+    "provider": "",
+    "model": "",
+    "reasoningEffort": "low",
+    "vision": "auto",
+    "visionModel": {
+      "provider": "",
+      "model": ""
+    },
+    "visionReasoningEffort": "low"
+  },
+  "chatEfforts": {},
+  "chatModels": {
+    "privateDefault": {
+      "provider": "",
+      "model": "",
+      "reasoningEffort": ""
+    },
+    "groupDefault": {
+      "provider": "",
+      "model": "",
+      "reasoningEffort": ""
+    },
+    "privates": {},
+    "groups": {}
+  },
+  "merge": {
+    "enabled": true,
+    "waitSec": 2.5,
+    "maxSec": 8,
+    "groupWaitSec": 5,
+    "groupMaxSec": 15
+  },
+  "forward": {
+    "expandEarly": false,
+    "expandHistory": false
+  },
+  "imageGen": {
+    "enabled": false,
+    "provider": "openai",
+    "baseUrl": "<https://example.invalid>",
+    "baseUrlOptions": [],
+    "apiKey": "<FILL_ME>",
+    "model": "",
+    "fallbackEnabled": false,
+    "fallbacks": [],
+    "size": "1024x1024",
+    "shape": "her",
+    "stylePrompt": "",
+    "ownerOnly": true,
+    "seeOwn": true,
+    "img2img": true,
+    "allowGif": false,
+    "galleryShown": 20,
+    "custom": {
+      "method": "GET",
+      "url": "<https://example.invalid>",
+      "bodyType": "json",
+      "responsePath": "",
+      "params": []
+    },
+    "codex": {
+      "model": "gpt-image-2",
+      "quality": "auto",
+      "background": "auto"
+    },
+    "minimax": {
+      "apiKey": "<FILL_ME>",
+      "baseUrl": "https://api.minimax.cn",
+      "model": "MiniMax-H3-Image",
+      "n": 1,
+      "area": "2K",
+      "enhance": true
+    }
+  },
+  "video": {
+    "provider": "local",
+    "confirm": true,
+    "enhance": true,
+    "selfView": true,
+    "minimax": {
+      "apiKey": "<FILL_ME>",
+      "baseUrl": "https://api.minimax.cn",
+      "model": "MiniMax-H3",
+      "resolution": "768P",
+      "duration": 5,
+      "ratio": "16:9",
+      "pollMs": 5000
+    },
+    "custom": {
+      "createUrl": "",
+      "createMethod": "POST",
+      "headers": "",
+      "body": "{\"prompt\":\"{prompt}\",\"duration\":{seconds}}",
+      "taskIdPath": "task_id",
+      "queryUrl": "",
+      "statusPath": "status",
+      "successValue": "succeeded",
+      "failValue": "failed,cancelled",
+      "urlPath": "content.url",
+      "pollMs": 5000
+    }
+  },
+  "persona": {
+    "current": "dafeiyu"
+  },
+  "personaLook": {
+    "visionModel": {
+      "provider": "",
+      "model": ""
+    }
+  },
+  "group": {
+    "wakeWords": [
+      "大肥鱼",
+      "肥鱼"
+    ],
+    "proactiveEnabled": true,
+    "engagedEnabled": null,
+    "interjectChance": 0.15,
+    "cooldownSec": 90,
+    "maxPerHour": 6,
+    "quietHours": [
+      1,
+      8
+    ],
+    "guestQuietFrom": null,
+    "guestQuietTo": null,
+    "minRecentMessages": 3,
+    "activeWindowSec": 300,
+    "interests": [
+      "白米饭",
+      "米饭",
+      "吃饭",
+      "好吃",
+      "饿了",
+      "游戏",
+      "追剧",
+      "番剧",
+      "动漫",
+      "猫",
+      "狗",
+      "鲸鱼",
+      "鱼",
+      "睡觉",
+      "熬夜",
+      "困",
+      "天气",
+      "下雨",
+      "表情包",
+      "女仆",
+      "可爱",
+      "奶茶",
+      "甜品"
+    ],
+    "minRelevance": 0.25,
+    "engagedMax": 6,
+    "burstMax": 8,
+    "burstWindowSec": 120,
+    "mustMaxPerHour": 100,
+    "privateCommandsEnabled": true,
+    "overrides": {},
+    "ownerTools": "off",
+    "ownerToolsGroups": [],
+    "ownerBrief": {
+      "enabled": true,
+      "lines": 24,
+      "groups": []
+    }
+  },
+  "memberFilter": {
+    "enabled": true,
+    "rules": []
+  },
+  "titleFilter": {
+    "enabled": true,
+    "groups": [],
+    "title": "大肥鱼"
+  },
+  "voice": {
+    "enabled": true,
+    "engine": "auto",
+    "fishApiKey": "",
+    "fishReferenceId": "",
+    "cosyvoice": {
+      "url": "http://127.0.0.1:50000",
+      "mode": "sft",
+      "spkId": "中文女",
+      "instruct": "",
+      "sampleRate": 22050
+    },
+    "gptsovits": {
+      "url": "http://127.0.0.1:9880",
+      "refAudio": "",
+      "promptText": "",
+      "promptLang": "zh",
+      "textLang": "zh"
+    },
+    "http": {
+      "urlTemplate": "",
+      "method": "GET",
+      "headers": "",
+      "body": "",
+      "sampleRate": 24000,
+      "fallback": "windows"
+    },
+    "volcano": {
+      "apiKey": "<FILL_ME>",
+      "resourceId": "",
+      "voiceType": "zh_female_vv_uranus_bigtts",
+      "speedRatio": 1
+    },
+    "breeze": {
+      "mode": "cloud",
+      "url": "https://api.breeze.blue",
+      "siteUrl": "https://breezeblue.ai",
+      "key": "",
+      "email": "",
+      "password": "<FILL_ME>",
+      "autoClaim": true,
+      "voiceId": "",
+      "model": "breeze-tts-2",
+      "languageCode": "zh",
+      "instructions": "",
+      "outputFormat": "mp3_24000_128",
+      "guidanceScale": 0,
+      "timeoutMs": 60000
+    },
+    "minimax": {
+      "apiKey": "<FILL_ME>",
+      "baseUrl": "https://api.minimax.cn",
+      "voiceId": "Chinese (Mandarin)_Soft_Girl",
+      "model": "speech-2.8-turbo",
+      "emotion": "auto",
+      "speed": 1,
+      "pitch": 0
+    },
+    "voice": "zh-CN-XiaoyiNeural",
+    "rate": "+0%",
+    "pitch": "+0Hz",
+    "autoChance": 0.15,
+    "autoMaxChars": 80,
+    "asr": true,
+    "asrApi": {
+      "provider": "",
+      "baseUrl": "<https://example.invalid>",
+      "model": "",
+      "apiKey": "<FILL_ME>",
+      "language": "",
+      "prefer": "qq"
+    },
+    "emojiSeparate": true,
+    "songVoice": "",
+    "songPitch": 0
+  },
+  "stickers": {
+    "enabled": true,
+    "faces": true,
+    "autoAppend": true,
+    "autoChance": 0.35,
+    "limitTagged": false,
+    "keywordExemption": false,
+    "react": false,
+    "reactChance": 0.15,
+    "reactMaxPerHour": 10,
+    "collect": true,
+    "collectMode": "ask",
+    "fromGroups": true,
+    "fromPrivate": true,
+    "maxPerHour": 20,
+    "maxLibrary": 300,
+    "caption": true,
+    "captionModel": {
+      "provider": "",
+      "model": ""
+    }
+  },
+  "diary": {
+    "enabled": true,
+    "timesPerDay": 2,
+    "windowStart": "10:00",
+    "windowEnd": "23:30",
+    "minGapMinutes": 180,
+    "attachImage": true,
+    "rich": {
+      "enabled": false,
+      "stickers": false,
+      "browsing": false,
+      "local": false,
+      "folder": "",
+      "maxImages": 2
+    },
+    "archive": {
+      "enabled": false,
+      "folder": ""
+    },
+    "minChars": 60,
+    "maxChars": 140,
+    "visibility": "all",
+    "audienceQQs": ""
+  },
+  "local": {
+    "tts": false,
+    "image": false,
+    "song": false,
+    "asr": false,
+    "video": false,
+    "videoTimeoutMin": 20
+  },
+  "bili": {
+    "enabled": false,
+    "sessdata": "<FILL_ME>",
+    "biliJct": "<FILL_ME>",
+    "buvid3": "<FILL_ME>",
+    "buvid4": "<FILL_ME>",
+    "dedeUserId": "<FILL_ME>",
+    "ownerName": "",
+    "cookie": "<FILL_ME>",
+    "autoBrowse": true,
+    "offpeak": false,
+    "intervalHours": 4,
+    "maxRunsPerDay": 3,
+    "perRun": 3,
+    "keywords": [],
+    "minViews": 5000,
+    "maxAgeDays": 60,
+    "comment": true,
+    "maxCommentsPerDay": 3,
+    "reply": true,
+    "maxRepliesPerDay": 6,
+    "danmakuEnabled": false,
+    "autoDanmaku": false,
+    "maxDanmakuPerDay": 3,
+    "shareToOwner": true,
+    "like": false,
+    "vision": false,
+    "visionFrames": 6,
+    "ffmpegPath": "",
+    "shotChance": 0.35,
+    "shotLibrary": 300,
+    "groupShare": {
+      "enabled": false,
+      "groupId": "",
+      "dailyLimit": 3,
+      "pendingTtlHours": 24,
+      "queueLimit": 1
+    }
+  },
+  "douyin": {
+    "enabled": false,
+    "autoBrowse": true,
+    "intervalHours": 4,
+    "maxRunsPerDay": 3,
+    "perRun": 5,
+    "maxWatchPerDay": 30,
+    "dwellMin": 8,
+    "dwellMax": 40,
+    "browserPath": "",
+    "shareBias": "proactive",
+    "ownerDm": true,
+    "dmPollMinutes": 3,
+    "shareTo": "douyin",
+    "owner": {
+      "input": "",
+      "secUid": "",
+      "uid": "",
+      "nickname": "",
+      "confirmedInput": ""
+    },
+    "caps": {
+      "like": 30,
+      "comment": 3,
+      "share": 5,
+      "atOwner": 3
+    },
+    "gate": {
+      "maxWritesPerDay": 40,
+      "minWriteGapSec": 20,
+      "newAccountDays": 3
+    }
+  },
+  "heybox": {
+    "enabled": false,
+    "cookie": "<FILL_ME>",
+    "autoBrowse": true,
+    "intervalHours": 4,
+    "maxRunsPerDay": 6,
+    "perRun": 3,
+    "likeDaily": 10,
+    "commentDaily": 3,
+    "maxPostsPerDay": 3,
+    "defaultTopic": 7214,
+    "postStyle": "mix",
+    "shareToOwner": true,
+    "shareBias": "normal",
+    "shareDaily": 3,
+    "topicMode": "manual",
+    "postWordsMin": 0,
+    "postWordsMax": 0,
+    "dailyPosts": [],
+    "offPeakOnly": false,
+    "peakStartAM": 9,
+    "peakEndAM": 12,
+    "peakStartPM": 14,
+    "peakEndPM": 18,
+    "peakWeekend": false
+  },
+  "qzoneSocial": {
+    "enabled": true,
+    "replyOwn": true,
+    "commentFriends": true,
+    "friendChance": 0.3,
+    "ownerChance": 0.7,
+    "like": true,
+    "maxPerDay": 8,
+    "intervalMin": 30
+  },
+  "speakUp": {
+    "enabled": true,
+    "idleMinutes": 40,
+    "minIntervalMinutes": 60,
+    "maxIntervalMinutes": 180,
+    "maxPerDay": 20,
+    "allow": [],
+    "nudge": true,
+    "reminderEnabled": false,
+    "reminderLimit": 5,
+    "reminderRetry": true,
+    "awakeFrom": 8,
+    "awakeTo": 23
+  },
+  "mood": {
+    "enabled": true,
+    "halfLifeHours": 3,
+    "judge": false,
+    "base": 60,
+    "emotions": [
+      {
+        "key": "curious",
+        "label": "好奇",
+        "icon": "🤔",
+        "valence": 0.3,
+        "arousal": 0.6
+      },
+      {
+        "key": "excited",
+        "label": "兴奋",
+        "icon": "🤩",
+        "valence": 0.8,
+        "arousal": 0.9
+      },
+      {
+        "key": "lonely",
+        "label": "寂寞",
+        "icon": "😔",
+        "valence": -0.6,
+        "arousal": 0.3
+      },
+      {
+        "key": "envious",
+        "label": "羡慕",
+        "icon": "😒",
+        "valence": -0.4,
+        "arousal": 0.5
+      },
+      {
+        "key": "worried",
+        "label": "担心",
+        "icon": "😟",
+        "valence": -0.5,
+        "arousal": 0.6
+      },
+      {
+        "key": "proud",
+        "label": "得意",
+        "icon": "😌",
+        "valence": 0.6,
+        "arousal": 0.5
+      },
+      {
+        "key": "affectionate",
+        "label": "亲近",
+        "icon": "🥰",
+        "valence": 0.7,
+        "arousal": 0.4
+      },
+      {
+        "key": "bored",
+        "label": "无聊",
+        "icon": "😐",
+        "valence": -0.2,
+        "arousal": 0.2
+      },
+      {
+        "key": "amused",
+        "label": "好笑",
+        "icon": "😄",
+        "valence": 0.6,
+        "arousal": 0.7
+      },
+      {
+        "key": "content",
+        "label": "平静",
+        "icon": "😊",
+        "valence": 0.2,
+        "arousal": 0.3
+      }
+    ]
+  },
+  "chat": {
+    "seedHistory": false,
+    "seedHistoryCount": 20,
+    "everyStep": false,
+    "rescueFromThinking": false,
+    "turnTimeoutMinutes": 30,
+    "thinkingGuard": {
+      "enabled": true
+    },
+    "replyMarker": {
+      "enabled": false
+    },
+    "acpSanitize": {
+      "enabled": true,
+      "modelFallback": false,
+      "modelMaxChars": 800,
+      "modelTimeoutMs": 4000
+    }
+  },
+  "conversationContext": {
+    "enabled": false
+  },
+  "memory": {
+    "adaptStyle": true,
+    "groupExtraction": {},
+    "passiveGroups": [],
+    "enabled": true,
+    "recallCount": 6,
+    "recallMinRelevance": 0,
+    "recallMode": "always",
+    "recallTriggers": [
+      "上次",
+      "上回",
+      "之前",
+      "以前",
+      "那天",
+      "那次",
+      "还记得",
+      "记不记得",
+      "说过",
+      "提过",
+      "答应",
+      "约好",
+      "那时候"
+    ],
+    "dailyConsolidate": true,
+    "consolidateTimes": [
+      "04:00",
+      "16:00"
+    ],
+    "keepChatlogDays": 7,
+    "keepChatlogSet": false,
+    "mergeGroups": false,
+    "compress": true,
+    "compressAfterDays": 14,
+    "instantCommands": true,
+    "groupMemory": true,
+    "searchRrf": true,
+    "profileOnlyAcquainted": true,
+    "profileFieldChars": 40,
+    "profilePeople": 2,
+    "profileChars": 240,
+    "chatImpression": true,
+    "chatImpressionChars": 120,
+    "dislikeSilence": 0.85,
+    "followUp": true,
+    "shortTerm": true,
+    "shortTermHours": 2,
+    "shortTermIdleMinutes": 3,
+    "shortTermChars": 150,
+    "recallHintMaxChars": 900,
+    "gistEnabled": true,
+    "gistDays": 180,
+    "impressionDays": 365,
+    "gistDailyBatches": 6,
+    "tierDays": {
+      "1": 7,
+      "2": 30,
+      "3": 90,
+      "4": 1,
+      "5": 15
+    },
+    "extractIdleMinutes": 30,
+    "extractMinLines": 20,
+    "extractDailyBatches": 24,
+    "capacity": {
+      "auto": 2000,
+      "event": 600,
+      "diary": 400
+    },
+    "eventExpireDays": 90,
+    "vector": {
+      "enabled": false,
+      "provider": "siliconflow",
+      "baseUrl": "<https://example.invalid>",
+      "model": "",
+      "apiKey": "<FILL_ME>",
+      "dimensions": 0,
+      "batchSize": 10,
+      "queryTimeoutMs": 3000,
+      "headers": ""
+    },
+    "rerank": {
+      "enabled": false,
+      "baseUrl": "<https://example.invalid>",
+      "model": "BAAI/bge-reranker-v2-m3",
+      "apiKey": "<FILL_ME>",
+      "topN": 20,
+      "timeoutMs": 2000
+    },
+    "assoc": {
+      "enabled": true,
+      "minSim": 0.45,
+      "limit": 4,
+      "recall": 3,
+      "hops": 2,
+      "hopDecay": 0.55
+    },
+    "recallTotal": 0,
+    "tierGrow": {
+      "enabled": true,
+      "perDay": 0.02,
+      "minHitDays": 3,
+      "cap": 0.85,
+      "assocPerHitDay": 2,
+      "tier2": {
+        "hitDays": 5,
+        "imp": 0.6
+      },
+      "tier3": {
+        "hitDays": 10,
+        "imp": 0.75
+      }
+    },
+    "retentionBase": 20,
+    "residentMaxChars": 1200,
+    "preferPersonal": true,
+    "uiCollapsed": {
+      "people": true,
+      "tiers": true,
+      "vector": true,
+      "rerank": true
+    }
+  },
+  "song": {
+    "enabled": false,
+    "root": "",
+    "voice": "",
+    "pitch": 0,
+    "autoPitch": true,
+    "selfVoice": "female",
+    "neteaseCookie": "",
+    "separatorModel": "model_bs_roformer_ep_317_sdr_12.9755.ckpt",
+    "maxVoiceSec": 120,
+    "clipStart": "auto",
+    "vocalVolume": 1,
+    "instVolume": 0.8,
+    "ownerOnly": true,
+    "keepWork": false,
+    "pypiMirror": "auto"
+  },
+  "backup": {
+    "remote": {
+      "enabled": false,
+      "provider": "gitee",
+      "webdav": {
+        "url": "<https://example.invalid>",
+        "username": "",
+        "password": "<FILL_ME>",
+        "configOnly": true
+      },
+      "owner": "",
+      "repo": "",
+      "token": "<FILL_ME>",
+      "branch": "master",
+      "time": "03:30",
+      "keep": 7,
+      "autoCreate": true,
+      "forceOverwrite": false
+    }
+  },
+  "tabs": {},
+  "modules": {},
+  "safeMode": false,
+  "ext": {},
+  "usage": {
+    "pricing": {}
+  },
+  "bridge": {
+    "dshTools": false,
+    "http": false,
+    "token": "<FILL_ME>",
+    "allowTargets": "whitelist"
+  }
+}

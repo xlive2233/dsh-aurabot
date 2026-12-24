@@ -47,6 +47,7 @@ import { changePermissions, changePrivateWhitelist, privatePermissionCatalog } f
 import { canUseDelegatedCommand, delegatedCommandKey, runPersonalModelCommand } from './chat/delegated-commands.js'
 import { listPersonas, readPersona, savePersona, deletePersona, currentPersonaText, resolvePersonaId, rulesText, seedPersonas, safeId, dataOwner, claimPending, hasRootData, personaDataDir, personaNow } from './persona/personas.js'
 import { readLook, lookImage, lookImages, lookReferences, configureLookImage, lookMime, saveLookImage, deleteLookImage, saveAppearance, appearanceBlock, describeLook } from './persona/persona-look.js'
+import { registerPromptContributions } from './prompt/registry.js'
 import { createModules, API_VERSION } from './core/modules.js'
 import { createCommunity, REGISTRY_URL, GITEE_MIRROR } from './core/community.js'
 import { createApprovalRelay } from './security/approval.js'
@@ -210,28 +211,41 @@ export function apply(ctx) {
   // token 用量与花费（面板「概览」）：价格表可以在 config.usage.pricing 里覆盖
   initUsage(cfg.usage?.pricing)
 
-  // ---------- 人格与规则：通过提示词变量注入到 Aurabot 的两个 preset ----------
-  const variable = (n, fn) => ctx.effect(() => ctx.systemPrompt.variable(n, (...args) => captureSystemPrompt(n, cleanText(fn(...args)))), `aurabot: 变量 ${n}`)
+  // ---------- 人格与规则：2A 提示词归类注册 ----------
+  // 人格正文、规则集属常驻内容 → section（2A 规则 1）；同名 variable 仅做 preset prefix 模板的插值桥接（规则 5）。
+  // 完整归类理由与 complete 兼容说明见 src/prompt/registry.js 文件头注释。
   const rulesOpts = (kind) => (mods ? { off: mods.builtinOff(), extra: mods.rules(kind) } : {})
   // 扩展模块能整段改写人格和规则（同步：提示词变量不能等）
   const rewrite = (event, text, ...args) => { const r = mods ? mods.filterSync(event, text, ...args) : text; return typeof r === 'string' ? r : r === null ? '' : text }
-  variable('aurabot_persona', () => {
+  const personaText = () => {
     const id = resolvePersonaId(personaNow(cfg))
     return rewrite('persona', currentPersonaText(id) + appearanceBlock(id))
-  })
-  variable('aurabot_rules_private', () => {
+  }
+  const rulesPrivateText = () => {
     const base = rewrite('rules', rulesText('private', cfg, rulesOpts('private')), 'private')
     // 危险命令确认开着时补一句：被拦下要如实告诉主人，别绕着写
     return base + (cfg.security && cfg.security.dangerConfirm
       ? '\n【危险命令】终端命令如果被安全策略拦下（删根目录/格式化/关机/下载后直接执行等），把命令原文和原因如实告诉主人，等主人回复「确认」后再重试；不要换一种写法绕过。'
       : '')
-  })
-  variable('aurabot_rules_social', () => rewrite('rules', rulesText('social', cfg, rulesOpts('social')), 'social'))
-  variable('aurabot_rules_group_owner', () => {
+  }
+  const rulesSocialText = () => rewrite('rules', rulesText('social', cfg, rulesOpts('social')), 'social')
+  const rulesGroupOwnerText = () => {
     const base = rewrite('rules', rulesText('group-owner', cfg, rulesOpts('group-owner')), 'group-owner')
     return base + (cfg.security && cfg.security.dangerConfirm
       ? '\n【危险命令】终端命令如果被安全策略拦下（删根目录/格式化/关机/下载后直接执行等），把命令原文和原因如实告诉主人，等主人回复「确认」后再重试；群里不做绕过。'
       : '')
+  }
+  // 宿主 variable 包装：保留既有提示词指纹捕获（leak-guard）与孤立代理字符清洗。
+  const registerVariable = (n, fn) => ctx.effect(() => ctx.systemPrompt.variable(n, (...args) => captureSystemPrompt(n, cleanText(fn(...args)))), `aurabot: 变量 ${n}`)
+  const promptContributions = registerPromptContributions({
+    ctx,
+    registerVariable,
+    texts: {
+      persona: personaText,
+      rulesPrivate: rulesPrivateText,
+      rulesSocial: rulesSocialText,
+      rulesGroupOwner: rulesGroupOwnerText,
+    },
   })
 
   // ---------- QQ 网关 ----------

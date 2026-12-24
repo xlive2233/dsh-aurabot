@@ -46,6 +46,7 @@ import { createConversationArchive, packEvidence } from './conversation-context.
 import { matchesMemoryKeyword, parseMemoryCommand } from '../features/memory.js'
 import { personaScope, personaNow, personaDataDir, personaDataRoots, safeId, selfName } from '../persona/personas.js'
 import { currentTimeLine } from './time-context.js'
+import { registerTimeContext } from '../prompt/registry.js'
 import { SESSION_BACKOFF, isSessionBackoff } from './session-backoff.js'
 import { recordSessionUsage } from '../core/usage.js'
 import { chatMessageOrigin } from './receipts.js'
@@ -1308,7 +1309,12 @@ export function createHub({ dsh, getConfig, log, onebot, outbox, stickers, tts, 
       }
     }
     try {
-      offs.push(agent.ctx.systemPrompt.context({
+      // 2A 规则 2：时间上下文与既有 aurabot-context 都注册在 agent 作用域的 systemPrompt（agent.ctx.systemPrompt），
+      // 随 agent 会话卸载撤销；不得改挂宿主插件上下文服务（否则全局层同名重复会抛错，并丢失按 agent 的撤销边界）。
+      const agentRegistry = agent.ctx.systemPrompt
+      const timeReg = registerTimeContext({ ctx: agent.ctx, currentTimeText: () => currentTimeLine() })
+      offs.push(...timeReg.disposers)
+      offs.push(agentRegistry.context({
         name: 'aurabot-context',
         order: 905,
         text: () => {
@@ -3690,7 +3696,7 @@ export function createHub({ dsh, getConfig, log, onebot, outbox, stickers, tts, 
     // 只追加到新消息尾部，不改历史、系统提示或工具定义，保持可缓存前缀稳定。
     const requestSource = requestIdentity(getConfig(), [senderId, ...(opts.extraSenders || [])])
     if (chat.kind === 'group' || chat.kind === 'private') content = [...content, { type: 'text', text: requestSource.note }]
-    content = cleanContent([...content, { type: 'text', text: currentTimeLine() }])
+    // 2A 规则 3：时间已由 aurabot:current-time 动态上下文提供，不再拼进本轮请求体。
     content = await seedHistoryOnce(sessionId, chat, content)
     const admitted = await admit(agent, content)
     for (const block of admitted.filter((c) => c.type === 'text')) {
@@ -4097,7 +4103,7 @@ export function createHub({ dsh, getConfig, log, onebot, outbox, stickers, tts, 
       Promise.resolve().then(() => {
         assertActive()
         const sources = sourcesFor(chat.chatId)
-        return withPromptCapture(sources, () => agent.followup({ id: randomUUID(), role: 'user', content: [{ type: 'text', text: cleanText(prompt) + '\n' + currentTimeLine() }], source: { kind: SOURCE_KIND, speaker: { role: 'none' } } }))
+        return withPromptCapture(sources, () => agent.followup({ id: randomUUID(), role: 'user', content: [{ type: 'text', text: cleanText(prompt) }], source: { kind: SOURCE_KIND, speaker: { role: 'none' } } }))
       }).catch((error) => {
         if (st.system === system && system.timedOutAt == null) { st.system = null; system.reject(error) }
       })

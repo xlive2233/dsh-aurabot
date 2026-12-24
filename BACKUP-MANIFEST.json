@@ -1,0 +1,162 @@
+{
+  "backupGeneratedAt": "2026-12-24T16:32:16.411Z",
+  "plugin": {
+    "name": "dsh-aurabot-qq",
+    "productionVersion": "1.3.1",
+    "productionPath": "/home/ubuntu/.dsh/profiles/web/node_modules/dsh-aurabot-qq",
+    "productionFileCount": 208,
+    "worktreeFileCount": 209
+  },
+  "upstream": {
+    "repository": "https://github.com/aureth-labs/dsh-aurabot-qq.git",
+    "baselineTag": "v1.3.1",
+    "baselineCommit": "5c5ba6dd13b50ec71c1d0a13052f0795e6572b48",
+    "baselineCommitDate": "2026-11-29 19:12:36 +0800",
+    "baselineCommitAuthor": "accomplish07zrh-eng",
+    "baselineCommitSubject": "release: 1.3.1 修复版 (#636)",
+    "headCommit": "814e1bb426d0d44f4ba48af6e57c6e22ccc9720c",
+    "headNote": "上游 HEAD（v2 主线 2.0.0-canvas.2）已重构为 monorepo，与生产 1.3.1 不在同一代码线；本次快照基线取与生产版本对应的标签 v1.3.1。",
+    "upstreamOnlyFileCount": 365,
+    "upstreamOnlyNote": "标签 v1.3.1 中存在但未随已安装 npm 包下发的文件（多为完整测试套件与补充文档），共 365 个；快照只包含生产环境实际部署的文件。"
+  },
+  "environment": {
+    "server": "ubuntu@158.101.143.127（隔离临时目录，未改动生产插件、未重启 DSH、未改运行时配置）",
+    "node": "v24.23.0",
+    "npm": "11.21.3",
+    "git": "git version 2.34.1",
+    "os": "Linux 6.8.0-1062-oracle aarch64"
+  },
+  "diffVsBaseline": {
+    "modifiedSubstantive": [
+      "cordis.patch.yml",
+      "docs/DESIGN.md",
+      "package.json",
+      "src/chat/hub.js",
+      "src/chat/time-context.js",
+      "src/host.js",
+      "src/modules/API.md"
+    ],
+    "addedInProduction": [
+      "src/prompt/registry.js",
+      "test/registry.test.js"
+    ],
+    "crlfOnlyFileCount": 196,
+    "crlfOnlyNote": "其余 196 个文件与标签内容一致，仅行尾 CRLF/LF 差异。"
+  },
+  "tests": {
+    "nodeVersion": "v24.23.0",
+    "command": "node --test \"test/**/*.test.js\"",
+    "syntaxCheck": [
+      {
+        "file": "src/host.js",
+        "status": "OK"
+      },
+      {
+        "file": "src/prompt/registry.js",
+        "status": "OK"
+      },
+      {
+        "file": "src/chat/time-context.js",
+        "status": "OK"
+      },
+      {
+        "file": "src/chat/hub.js",
+        "status": "OK"
+      },
+      {
+        "file": "client/client.js",
+        "status": "OK"
+      },
+      {
+        "file": "test/registry.test.js",
+        "status": "OK"
+      }
+    ],
+    "tests": 7,
+    "pass": 7,
+    "fail": 0,
+    "durationMs": 169.545866
+  },
+  "desensitization": {
+    "checks": [
+      "对 src/client/test 下 js/mjs/yml/json/md 扫描密钥字面量：sk-*、Bearer、password/token/apiKey/secret 非空赋值 —— 未发现。",
+      "扫描携带账号密码的 URL（scheme://user:pass@host）—— 未发现。",
+      "扫描局域网私有 IP 字面量（10.x / 192.168.x / 172.16-31.x）—— 源码中无实际私有地址，仅有注释与界面提示里的示例。",
+      "QQ 号扫描：命中项均为上游公开代码中的文档示例占位号，或关于页对外公示的交流群号；生产真实 QQ 号只存在于数据目录配置/会话文件，未进入快照。",
+      "示例配置 config.example.json 由代码内默认值 DEFAULTS 生成，未复制生产配置中的任何真实值；密钥、QQ、地址类字段均为占位符。"
+    ],
+    "runtimeDataExcluded": [
+      "config.json（运行时配置，含机器人/主人 QQ、令牌、服务地址）",
+      "logs/（运行日志目录）",
+      "memory.sqlite（长期记忆数据库）",
+      "sessions.json（会话状态）",
+      "usage.json / usage-fx.json（用量与花费统计）",
+      "outbox/（待发消息队列）",
+      "recent-media.json / recent-media（近期媒体记录）",
+      "mood.json（心情状态）",
+      "diary.json（日记状态）",
+      "qzone-social.json（空间社交状态）",
+      "recall-log.json（召回记录）",
+      "sticker-stash.json（表情库存记录）",
+      "reply-status/（回复状态目录）",
+      "stats.json、chatlog/、backups/、modules/、modules-data/、personas/、purpose/、stickers/、dafeiyu.md（数据目录内运行时产物）"
+    ],
+    "result": "PASS：快照内未检出密钥、令牌、真实 QQ 号、私有地址或运行时数据文件。"
+  },
+  "registrationAudit2A": {
+    "standard": "DSH 2A：section = 常驻系统提示词段；context = 随准入刷新的动态运行时上下文；用户轮次留在请求体。",
+    "sections": [
+      {
+        "name": "aurabot:persona",
+        "order": 120,
+        "content": "人格正文 + 外貌块（常驻身份）"
+      },
+      {
+        "name": "aurabot:rules-private",
+        "order": 130,
+        "content": "主人私聊规则集"
+      },
+      {
+        "name": "aurabot:rules-social",
+        "order": 140,
+        "content": "群聊 / 陌生人私聊规则集"
+      },
+      {
+        "name": "aurabot:rules-group-owner",
+        "order": 150,
+        "content": "群聊（主人动手）规则集"
+      }
+    ],
+    "contexts": [
+      {
+        "name": "aurabot:current-time",
+        "order": 300,
+        "content": "当前本机时间（易变临时事实）"
+      },
+      {
+        "name": "aurabot:context",
+        "order": 905,
+        "content": "运行时上下文汇聚（标记指令、代码围栏提示、模块动态上下文提供方结果）"
+      }
+    ],
+    "variables": [
+      "aurabot_persona",
+      "aurabot_rules_private",
+      "aurabot_rules_social",
+      "aurabot_rules_group_owner"
+    ],
+    "variableNote": "variable 仅作 preset prefix 模板 {{variable}} 插值桥接，不独立承载提示词内容（2A 规则 5）。",
+    "userTurnBody": "用户轮次消息经 agent.followup({ role: \"user\", content: [...] }) 进入请求体，未注册进 section 或 context（2A 规则 3）。",
+    "appendOnly": "各 section 使用唯一名称；注册经 ctx.effect 返回可撤销 disposer（支持 HMR 重挂）；模块扩展只过滤本 section 自身 provider 文本，不存在同名覆盖或整段替换其他 section 的路径。",
+    "scope": "时间与运行时 context 注册在 agent.ctx.systemPrompt（按 agent 会话作用域），随会话卸载撤销；不挂宿主插件全局上下文。",
+    "silenceBackoff": "静默/退避间隔属于出站策略与控制流层（SESSION_BACKOFF 错误、silenceTurn、quietWindowOf），不写入 systemPrompt 注册表；到达模型的易变事实归入 context。",
+    "result": "PASS：归类与追加语义符合 2A 契约；测试 7 项全部通过（见 tests）。"
+  },
+  "gitHubPush": {
+    "performed": true,
+    "forkUrl": "https://github.com/xlive2233/dsh-aurabot",
+    "branch": "backup/v1.3.1-2a",
+    "commit": null,
+    "note": "运行数据未提交；认证令牌未写入仓库、配置或长期记忆，推送后应撤销。"
+  }
+}
