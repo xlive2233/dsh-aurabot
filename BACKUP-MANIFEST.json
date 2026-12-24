@@ -155,8 +155,11 @@
   "gitHubPush": {
     "performed": true,
     "forkUrl": "https://github.com/xlive2233/dsh-aurabot",
-    "branch": "backup/v1.3.1-2a",
-    "commit": null,
-    "note": "运行数据未提交；认证令牌未写入仓库、配置或长期记忆，推送后应撤销。"
+    "branch": "2a/main",
+    "commit": "d7b69b6734e3a2121abba11a3556d872a07176b9",
+    "note": "运行数据未提交；认证令牌未写入仓库、配置或长期记忆，推送后应撤销。",
+    "linePurpose": "2A systemPrompt 适配长期维护分支；上游新版本需再次适配、测试和发布，不是一次性备份快照。",
+    "tag": "v1.3.1-2a",
+    "remoteFileCount": 213
   }
 }
