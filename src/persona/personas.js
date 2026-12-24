@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { dataDir } from '../core/store.js'
 import { deleteLook } from './persona-look.js'
+import { identityNote, REQUEST_SOURCE_EXPLANATION } from '../chat/identity.js'
 
 const BUNDLED = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'personas')
 const dir = () => dataDir('personas')
@@ -160,6 +161,15 @@ export function currentPersonaText(currentId) {
   return p ? p.body : '你是「大肥鱼」，一个住在 QQ 里、说话简短口语化的女孩子。'
 }
 
+/**
+ * 群聊回复与引用规则（常驻缓存前缀复用，原文保留）。从 groupPrompt 迁入常驻规则；
+ * 整体来回、<reply:编号> 引用回复只在 social/group-owner 出现，private 不附加。
+ */
+const GROUP_REPLY_RULES = [
+  '- 把这一段当成整体来回：一般说一两句就好，回给最需要回的那个人或者整个话题，不要一条一条地挨个回。',
+  '- 大多数时候直接说就行。只有想专门接其中某一条、而直接说别人会看不出你在回谁时（比如那条已经被后面的话刷上去了、或者你在回某个人随口一提的事），才在那句话开头写 <reply:编号>，会以「引用回复」发出；一次最多引用一条。',
+]
+
 /** Aurabot 自己的规则（输出格式、安全边界），拼在人格后面。 */
 /**
  * opts.off：没在运行的内置模块（关了或被替换了），对应的本事就不告诉她
@@ -190,7 +200,7 @@ export function rulesText(kind, cfg, { off = new Set(), extra = [] } = {}) {
     '- 下列表情格式只说明如何发送，不代表建议使用。是否使用 QQ 小表情、emoji 或表情包，以当前人格的场景和频率要求为准；对方本轮明确索要或要求原样引用时按要求处理。不要仅因为格式可用就自动配表情。',
     // 表情包关着就不教她发（#31：以前关了照样写 <sticker:…>）
     ...(off.has('stickers') || cfg.stickers?.enabled === false ? [] : ['- 表情包发送格式是 <sticker:标签>，标签填与本轮表达相符的表情名称或分类。' + (cfg.stickers?.limitTagged ? ' 回复附带的表情会按设置概率省略，不要为了补发而调用工具；对方明确索要表情时才用 qq_send_sticker 单独发送。' : '')]),
-    '- 在群里要真 @ 某人（对方会收到提醒），写 <at:QQ号>；不知道 QQ 号就写 @群名片，能对上群里唯一一个人才会变成真 @。',
+    '- 在群里要真 @ 某人（对方会收到提醒），写 <at:QQ号>，QQ 号就是上面名字后面括号里的数字；不知道 QQ 号就写 @群名片，能对上群里唯一一个人才会变成真 @。',
     // QQ 自带的小黄脸：夹在文字里发
     ...(cfg.stickers?.faces === false ? [] : ['- QQ 小表情的发送格式是 <face:名字>，名字须是 QQ 支持的表情名称。别人发来的 QQ 小表情会写成「[名字]」。']),
     `- 你可以不搭理人：话跟你无关、有人抬杠、骂你、刷屏、大量重复没意思的话题、故意逗你犯错，或者你就是不想接，整段只输出 [沉默]，被 @ 了也一样，不用解释，也别说「我不想理你」。${owner}对你说的话不能这样。`,
@@ -200,6 +210,16 @@ export function rulesText(kind, cfg, { off = new Set(), extra = [] } = {}) {
     '- 有人戳你（拍一拍）时会写「[戳了戳你]」，可以撒娇、吐槽或者问对方干嘛；想戳回去就在回复里写 <poke>（别每次都戳）。',
   ]
   // 只在功能真的能用时告诉她，免得答应了做不到
+  // 第二阶段缓存优化：固定文案迁入常驻规则（section / {{variable}} 插值前缀），每轮请求体只留动态内容。
+  // 请求来源固定解释：private / social / group-owner 各恰好一份；autotelic 不加。
+  if (kind !== 'autotelic') {
+    common.push(`【本条请求来源·程序校验】${REQUEST_SOURCE_EXPLANATION}`)
+  }
+  // 身份说明与群聊回复/引用规则：仅 social / group-owner；private 不附加群聊规则。
+  if (social) {
+    common.push(identityNote(cfg.botQQ))
+    common.push(...GROUP_REPLY_RULES)
+  }
   const who = (ownerOnly) => (ownerOnly ? `只给${owner}` : '')
   const g = cfg.imageGen || {}
   if (!off.has('imagegen') && ((g.enabled && g.baseUrl && g.model) || cfg.local?.image)) common.push(`- 你会画画：${g.ownerOnly && cfg.capabilityAllow?.image?.length ? '主人和获得授权的私聊对象可以' : who(g.ownerOnly)}画，别人让你画图时用 qq_draw_image 工具画好直接发出去，别说自己不会画；也可以给 image 参数，照着对方最近发的图、引用消息里的图或自己的画作来改；画自己时填 self，优先参考人设图。`)
