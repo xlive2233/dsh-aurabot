@@ -24,7 +24,15 @@
 
 - 本仓库是上游 `aureth-labs/dsh-aurabot`（旧仓库名 `dsh-aurabot-qq`）的个人 Fork，当前适配基线对应生产部署的 v1.3.1。
 - 生产插件已按 DSH systemPrompt 2A 规则重构：常驻不变的人格、规则集和工具指引注册为 `section`；运行时动态上下文等易变内容注册为 `context`；用户轮次消息留在请求体（当前本机时间也放本轮请求体尾部，避免每分钟击穿整份 runtime-context）；已有 `section` 只能旧保新追加，不能替换或调整中间顺序。
-- 维护分支为 `2a/main`。分支与 Release 名称中的 `2a` 即指这套 systemPrompt 2A 适配。
+- 维护分支：`2a/main` 为与上游对齐的 2A 基线线，`2a+/main` 为本 Fork 的扩展/优化线。分支与 Release 名称中的 `2a` 即指这套 systemPrompt 2A 适配。
+
+### 本 Fork 改动记录（上游合并前先看）
+
+以下为 2026-12-25 在本 Fork 扩展线 `2a+/main` 上做的提示词注入位置优化（只调整注入位置，不改变插件功能、原文语义、设置项/配置变量或人格与规则的可配置性；详细维护说明见 [2A 适配维护说明](docs/2A-MAINTENANCE.md)）：
+
+- `a8795852`（第一阶段）：把「当前本机时间」行从 DSH runtime-context 挪到每轮 QQ 请求体。上游更新时重点核对 `src/chat/time-context.js`（`currentTimeLine()`）、`src/chat/hub.js`（`pushToSession()`、`runSystemTurn()`）和 `src/prompt/registry.js`（`registerTimeContext` 保留但运行期不再调用）。
+- `4c5342a0`（第二阶段）：把私聊/群聊的来源校验固定解释（请求体只留动态身份标签）、发言身份、防注入提示和回复/`<reply:编号>`/`<at:QQ号>` 规则迁入常驻缓存提示词。上游更新时重点核对 `src/chat/identity.js`（`REQUEST_SOURCE_EXPLANATION` 与动态标签）、`src/persona/personas.js`（常驻规则说明）、`src/chat/hub.js`（`groupPrompt()`）。
+- 合并上游前请先按 tag 做 diff，对照上述文件、函数和 `docs/2A-MAINTENANCE.md` 逐项审计；遇到冲突需重新做 2A 归类、`node --check` 和全量 `node --test` 后再部署，不要整包覆盖 Fork。
 
 ### 目的
 
