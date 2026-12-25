@@ -5183,12 +5183,18 @@ body[data-ds-dark-theme] .ab-root,.ab-root.ab-dark{--ab-shadow:0 1px 2px rgba(0,
     }
 
     function MemoryBacklog() {
-      const [data, setData] = useState(null), [error, setError] = useState(''), [all, setAll] = useState(false)
+      const [data, setData] = useState(null), [error, setError] = useState(''), [all, setAll] = useState(false), [busy, setBusy] = useState(false)
       async function refresh() {
+        if (busy) return
+        setBusy(true)
         setError('')
-        const r = await get('/memory/backlog')
-        if (!r.ok || !Array.isArray(r.chats)) { setError(r.message || '读取失败，请重试'); return }
-        setData(r)
+        try {
+          const r = await get('/memory/backlog')
+          if (!r.ok || !Array.isArray(r.chats)) { setError(r.message || '读取失败，请重试'); return }
+          setData(r)
+        } finally {
+          setBusy(false)
+        }
       }
       const num = n => n.toLocaleString('zh-CN')
       function label(c) {
@@ -5196,20 +5202,30 @@ body[data-ds-dark-theme] .ab-root,.ab-root.ab-dark{--ab-shadow:0 1px 2px rgba(0,
         if (name === c.id || name === id) return (c.id.startsWith('group:') ? '群 ' : c.id.startsWith('private:') ? '私聊 ' : '') + id
         return h(Fragment, null, name, !name.endsWith(id) && h('small', { className: 'ab-muted' }, ' · ' + id))
       }
+      // 本区块用普通 button，不切共享 Btn 的 spinner 子节点；提示、错误和数据容器始终挂载，
+      // 只切换 display / 文案 / 内容，避免和按钮内容切换同时发生 removeChild 报错。
       return h('section', { 'aria-label': '整理进度', style: { margin: '12px 0' } },
         h('div', { className: 'ab-flex' }, h('strong', null, '整理进度'), h('div', { className: 'ab-spacer' }),
-          h(Btn, { small: true, onClick: refresh }, data ? '刷新进度' : '查看待整理流水')),
-        !data && !error && h('div', { className: 'ab-muted ab-small' }, '只看进度，不会启动整理。'),
-        error && h('p', { role: 'alert' }, error),
-        data && h('div', { style: { marginTop: 8 } },
-          h('b', null, data.pending ? '待整理 ' + num(data.pending) + ' 行' : '没有待整理流水'),
-          h('span', { className: 'ab-muted ab-small' }, ' · 今日已用 ' + num(data.used) + ' / ' + num(data.limit) + ' 批'),
-          data.total > 0 && h('progress', { max: data.total, value: data.total - data.pending, 'aria-label': '纳入整理的流水已处理比例', style: { width: '100%', display: 'block', margin: '6px 0' } }),
-          h('div', { className: 'ab-small ab-muted' }, '纳入整理的流水已处理 ' + num(data.total - data.pending) + ' / ' + num(data.total) + ' 行' + (data.outOfScope ? ' · 不纳入整理 ' + num(data.outOfScope) + ' 行' : '') + (data.oldest ? ' · 最早待整理 ' + data.oldest : '') + ' · ' + new Date(data.at).toLocaleTimeString() + ' 更新'),
-          (all ? data.chats : data.chats.slice(0, 5)).map(c => h('div', { key: c.id, style: { display: 'flex', gap: 8, justifyContent: 'space-between', marginTop: 7 } },
-            h('span', { style: { minWidth: 0, overflowWrap: 'anywhere' } }, label(c)),
-            h('b', { style: { whiteSpace: 'nowrap' } }, num(c.pending) + ' 行'))),
-          data.chats.length > 5 && h(Btn, { small: true, onClick: () => setAll(!all) }, all ? '收起会话' : '查看全部 ' + data.chats.length + ' 个会话')))
+          h('button', {
+            type: 'button', className: 'ab-btn sm', disabled: busy, 'aria-busy': busy,
+            onClick: refresh,
+          }, busy ? '处理中…' : data ? '刷新进度' : '查看待整理流水')),
+        h('div', { className: 'ab-muted ab-small', style: { display: !data && !error ? undefined : 'none' } }, '只看进度，不会启动整理。'),
+        h('p', { role: 'alert', style: { display: error ? undefined : 'none' } }, error),
+        h('div', { style: { marginTop: 8, display: data ? undefined : 'none' } },
+          data ? [
+            h('b', { key: 'pending' }, data.pending ? '待整理 ' + num(data.pending) + ' 行' : '没有待整理流水'),
+            h('span', { key: 'used', className: 'ab-muted ab-small' }, ' · 今日已用 ' + num(data.used) + ' / ' + num(data.limit) + ' 批'),
+            data.total > 0 && h('progress', { key: 'progress', max: data.total, value: data.total - data.pending, 'aria-label': '纳入整理的流水已处理比例', style: { width: '100%', display: 'block', margin: '6px 0' } }),
+            h('div', { key: 'detail', className: 'ab-small ab-muted' }, '纳入整理的流水已处理 ' + num(data.total - data.pending) + ' / ' + num(data.total) + ' 行' + (data.outOfScope ? ' · 不纳入整理 ' + num(data.outOfScope) + ' 行' : '') + (data.oldest ? ' · 最早待整理 ' + data.oldest : '') + ' · ' + new Date(data.at).toLocaleTimeString() + ' 更新'),
+            (all ? data.chats : data.chats.slice(0, 5)).map(c => h('div', { key: c.id, style: { display: 'flex', gap: 8, justifyContent: 'space-between', marginTop: 7 } },
+              h('span', { style: { minWidth: 0, overflowWrap: 'anywhere' } }, label(c)),
+              h('b', { style: { whiteSpace: 'nowrap' } }, num(c.pending) + ' 行'))),
+            data.chats.length > 5 && h('button', {
+              key: 'toggle', type: 'button', className: 'ab-btn sm',
+              onClick: () => setAll(!all),
+            }, all ? '收起会话' : '查看全部 ' + data.chats.length + ' 个会话'),
+          ] : null))
     }
 
     function MemoryPage({ st, draft, setDraft, toast }) {
