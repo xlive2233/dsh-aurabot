@@ -809,7 +809,10 @@ body[data-ds-dark-theme] .ab-root,.ab-root.ab-dark{--ab-shadow:0 1px 2px rgba(0,
       return h('button', {
         type: 'button', title, className: cx('ab-btn', kind, small && 'sm'), disabled: disabled || busy,
         onClick: async () => { if (!onClick) return; setBusy(true); try { await onClick() } finally { setBusy(false) } },
-      }, busy ? [h('i', { key: 's', className: 'ab-spin' }), ' 处理中'] : children)
+      },
+        h('span', { className: 'ab-btn-busy', style: { display: busy ? 'contents' : 'none' } },
+          h('i', { className: 'ab-spin' }), ' 处理中'),
+        h('span', { className: 'ab-btn-label', style: { display: busy ? 'none' : 'contents' } }, children))
     }
 
     /** 自定义下拉：替代系统自带的蓝白 select。options: [{value, label, desc?, group?}] */
@@ -5579,10 +5582,13 @@ body[data-ds-dark-theme] .ab-root,.ab-root.ab-dark{--ab-shadow:0 1px 2px rgba(0,
       useEffect(() => { load() }, [])
       const names = { qq: 'QQ', douyin: '抖音', bili: 'B站', heybox: '小黑盒', unknown: '来源未知' }
       return h(Card, { title: '来源平台', desc: '统计目前可用的记录，已忘和停记内容不计；多来源梗概在每个来源各计一次。', right: h(Btn, { small: true, kind: 'ghost', onClick: load }, '刷新') },
-        error ? h('div', { className: 'ab-note err' }, error) : list === null ? h('div', { className: 'ab-muted' }, '读取中…') : !list.length ? h('div', { className: 'ab-muted' }, '还没有记录') :
-        h('div', { className: 'ab-pm-platforms' }, h('table', { className: 'ab-table num' },
-          h('thead', null, h('tr', null, ['平台', '原话', '梗概 / 印象', '看过的内容'].map((x) => h('th', { key: x, scope: 'col' }, x)))),
-          h('tbody', null, list.map((p) => h('tr', { key: p.platform }, h('td', null, names[p.platform] || p.platform), h('td', null, p.episodes), h('td', null, p.gists), h('td', null, p.seen)))))))
+        h('div', { className: 'ab-note err', style: { display: error ? undefined : 'none' } }, error),
+        h('div', { className: 'ab-muted', style: { display: !error && list === null ? undefined : 'none' } }, '读取中…'),
+        h('div', { className: 'ab-muted', style: { display: !error && list !== null && !list.length ? undefined : 'none' } }, '还没有记录'),
+        h('div', { className: 'ab-pm-platforms', style: { display: !error && list && list.length ? undefined : 'none' } },
+          h('table', { className: 'ab-table num' },
+            h('thead', null, h('tr', null, ['平台', '原话', '梗概 / 印象', '看过的内容'].map((x) => h('th', { key: x, scope: 'col' }, x)))),
+            h('tbody', null, (list || []).map((p) => h('tr', { key: p.platform }, h('td', null, names[p.platform] || p.platform), h('td', null, p.episodes), h('td', null, p.gists), h('td', null, p.seen)))))))
     }
 
     // 有界的确定性布局：斥力让节点散开，关系边把相关的人拉近，不保存坐标。
@@ -5635,26 +5641,44 @@ body[data-ds-dark-theme] .ab-root,.ab-root.ab-dark{--ab-shadow:0 1px 2px rgba(0,
       const last = Math.max(0, Math.ceil(filtered.length / 48) - 1), current = Math.min(page, last)
       const nodes = filtered.slice(current * 48, (current + 1) * 48)
       const layout = useMemo(() => starPositions(nodes, data?.links || []), [data, query, current])
-      if (error) return h('div', { className: 'ab-note err' }, error, h(Btn, { small: true, onClick: load }, '重试'))
-      if (!data) return h(Empty, { text: '读取中…' })
       const positions = new Map(layout.points.map((p) => [p.qq, p]))
-      const links = data.links.filter((e) => positions.has(e.source) && positions.has(e.target))
-      return h('div', { className: cx('ab-pm-split ab-pm-graph', selected && 'open') },
-        h('div', { className: 'ab-pm-list' }, h(Card, { title: '关系星图', desc: '圆越大，最近互动越亲近；线表示记下的人物关系。点一个人查看详情。', right: h(Btn, { small: true, kind: 'ghost', onClick: load }, '刷新') },
-          h('input', { className: 'ab-input', style: { width: '100%', boxSizing: 'border-box' }, 'aria-label': '在星图里找人', placeholder: '名字或 QQ 号', value: query, onChange: (e) => { setQuery(e.target.value); setPage(0) } }),
-          !nodes.length ? h(Empty, { text: '还没有符合条件的人物记忆' }) : h('div', { className: 'ab-pm-stars' }, h('svg', { viewBox: `0 0 360 ${layout.height}`, 'aria-label': '人物关系星图' },
-            links.map((edge) => { const a = positions.get(edge.source), b = positions.get(edge.target); return h('line', { key: edge.id, x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: 'var(--ab-sub)', strokeOpacity: 0.35, strokeWidth: 1.5 }, h('title', null, edge.text)) }),
-            layout.points.map((p) => h('g', { key: p.qq, role: 'button', tabIndex: 0, 'aria-label': `${p.name}，${p.interactions} 次互动，查看详情`, onClick: () => setSelected(p.qq), onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelected(p.qq) } } },
-              h('title', null, `${p.name} (${p.qq}) · ${p.interactions} 次互动`),
-              h('circle', { cx: p.x, cy: p.y, r: 28, fill: 'transparent' }),
-              h('circle', { cx: p.x, cy: p.y, r: p.r, fill: faceColor(p.qq), stroke: p.isOwner ? 'var(--ab-sea)' : 'var(--ab-card)', strokeWidth: p.isOwner ? 3 : 1 }),
-              h('text', { x: p.x, y: p.y + 4, textAnchor: 'middle', fill: '#fff', fontSize: 12, pointerEvents: 'none' }, [...p.name][0] || '?'),
-              h('text', { x: p.x, y: p.y + p.r + 15, textAnchor: 'middle', fill: 'var(--ab-text)', fontSize: 11, pointerEvents: 'none' }, [...p.name].slice(0, 8).join('')))))),
-          h('div', { className: 'ab-flex ab-small ab-muted', style: { marginTop: 8 } },
-            `${filtered.length} 人 · 本页 ${links.length} 条关系`,
-            last ? h('span', null, h(Btn, { small: true, disabled: !current, onClick: () => setPage(current - 1) }, '上一页'), ` ${current + 1}/${last + 1} `, h(Btn, { small: true, disabled: current === last, onClick: () => setPage(current + 1) }, '下一页')) : null),
-          links.length ? h('details', { className: 'ab-small', style: { marginTop: 8 } }, h('summary', null, '本页的关系'), links.map((e) => h('div', { key: e.id }, e.text))) : null)),
-        selected ? h(PersonaDetail, { key: selected, qq: selected, toast, back: () => setSelected(''), onChanged: load }) : null)
+      const links = (data?.links || []).filter((e) => positions.has(e.source) && positions.has(e.target))
+      const shown = !error && !!data
+      const pointEls = layout.points.map((p) => h('g', {
+        key: p.qq, role: 'button', tabIndex: 0, 'aria-label': `${p.name}，${p.interactions} 次互动，查看详情`,
+        onClick: () => setSelected(p.qq),
+        onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelected(p.qq) } },
+      },
+        h('title', null, `${p.name} (${p.qq}) · ${p.interactions} 次互动`),
+        h('circle', { cx: p.x, cy: p.y, r: 28, fill: 'transparent' }),
+        h('circle', { cx: p.x, cy: p.y, r: p.r, fill: faceColor(p.qq), stroke: p.isOwner ? 'var(--ab-sea)' : 'var(--ab-card)', strokeWidth: p.isOwner ? 3 : 1 }),
+        h('text', { x: p.x, y: p.y + 4, textAnchor: 'middle', fill: '#fff', fontSize: 12, pointerEvents: 'none' }, [...p.name][0] || '?'),
+        h('text', { x: p.x, y: p.y + p.r + 15, textAnchor: 'middle', fill: 'var(--ab-text)', fontSize: 11, pointerEvents: 'none' }, [...p.name].slice(0, 8).join(''))))
+      const starSvg = h('svg', { viewBox: `0 0 360 ${layout.height}`, 'aria-label': '人物关系星图' },
+        links.map((edge) => {
+          const a = positions.get(edge.source), b = positions.get(edge.target)
+          return h('line', { key: edge.id, x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: 'var(--ab-sub)', strokeOpacity: 0.35, strokeWidth: 1.5 }, h('title', null, edge.text))
+        }),
+        pointEls)
+      return h('div', null,
+        h('div', { className: 'ab-note err', style: { display: error ? undefined : 'none' } }, error, h(Btn, { small: true, onClick: load }, '重试')),
+        h('div', { style: { display: !error && !data ? undefined : 'none' } }, h(Empty, { text: '读取中…' })),
+        h('div', { className: cx('ab-pm-split ab-pm-graph', selected && 'open'), style: { display: shown ? undefined : 'none' } },
+          h('div', { className: 'ab-pm-list' },
+            h(Card, { title: '关系星图', desc: '圆越大，最近互动越亲近；线表示记下的人物关系。点一个人查看详情。', right: h(Btn, { small: true, kind: 'ghost', onClick: load }, '刷新') },
+              h('input', { className: 'ab-input', style: { width: '100%', boxSizing: 'border-box' }, 'aria-label': '在星图里找人', placeholder: '名字或 QQ 号', value: query, onChange: (e) => { setQuery(e.target.value); setPage(0) } }),
+              h('div', { style: { display: !nodes.length ? undefined : 'none' } }, h(Empty, { text: '还没有符合条件的人物记忆' })),
+              h('div', { className: 'ab-pm-stars', style: { display: nodes.length ? undefined : 'none' } }, starSvg),
+              h('div', { className: 'ab-flex ab-small ab-muted', style: { marginTop: 8 } },
+                `${filtered.length} 人 · 本页 ${links.length} 条关系`,
+                h('span', { style: { display: last ? undefined : 'none' } },
+                  h(Btn, { small: true, disabled: !current, onClick: () => setPage(current - 1) }, '上一页'),
+                  ` ${current + 1}/${last + 1} `,
+                  h(Btn, { small: true, disabled: current === last, onClick: () => setPage(current + 1) }, '下一页'))),
+              h('details', { className: 'ab-small', style: { marginTop: 8, display: links.length ? undefined : 'none' } },
+                h('summary', null, '本页的关系'),
+                links.map((e) => h('div', { key: e.id }, e.text))))),
+          selected ? h(PersonaDetail, { key: selected, qq: selected, toast, back: () => setSelected(''), onChanged: load }) : null))
     }
 
     /** 展开时才查；推荐没有编辑、删除和命中记账。 */
@@ -6071,12 +6095,13 @@ body[data-ds-dark-theme] .ab-root,.ab-root.ab-dark{--ab-shadow:0 1px 2px rgba(0,
       const load = () => getCached('/memory/recalls?limit=10').then((r) => setList(r.list || []))
       useEffect(() => { load() }, [])
       return h(Card, { title: '最近想起了什么', desc: '每次回复前ta会按对方说的话翻记忆。这里能看到最近几次想起了哪几条、是因为哪几个词想起来的；想不起来的那次也会列出来。', right: h(Btn, { small: true, kind: 'ghost', onClick: () => { bustCache(); load() } }, '刷新') },
-        !list ? h(Empty, { icon: '⏳', text: '加载中…' }) : list.length === 0 ? h(Empty, { icon: '🫧', text: '还没有记录（重启后从头记）。' }) :
-          h('div', { className: 'ab-list' }, list.slice(0, 10).map((r, i) => h('div', { key: i, className: 'ab-li' },
-            h('div', { className: 'meta' }, timeAgo(r.at), h('br'), h('span', { className: 'ab-small' }, String(r.where || '').replace(/^private:/, '私聊 ').replace(/^group:/, '群 '))),
-            h('div', { className: 'body' },
-              h('div', { className: 'ab-muted ab-small' }, '「' + r.query.slice(0, 60) + (r.query.length > 60 ? '…' : '') + '」'),
-              r.hits.length ? r.hits.map((x) => h('div', { key: x.id, style: { marginTop: 3 } }, '· ' + x.text, h('span', { className: 'ab-muted ab-small' }, '  ← ' + (x.why.join('、') || '—') + ' · ' + x.score))) : h('div', { className: 'ab-muted', style: { marginTop: 3 } }, '这次什么都没想起来'))))))
+        h('div', { style: { display: !list ? undefined : 'none' } }, h(Empty, { icon: '⏳', text: '加载中…' })),
+        h('div', { style: { display: list && list.length === 0 ? undefined : 'none' } }, h(Empty, { icon: '🫧', text: '还没有记录（重启后从头记）。' })),
+        h('div', { className: 'ab-list', style: { display: list && list.length > 0 ? undefined : 'none' } }, (list || []).slice(0, 10).map((r, i) => h('div', { key: i, className: 'ab-li' },
+          h('div', { className: 'meta' }, timeAgo(r.at), h('br'), h('span', { className: 'ab-small' }, String(r.where || '').replace(/^private:/, '私聊 ').replace(/^group:/, '群 '))),
+          h('div', { className: 'body' },
+            h('div', { className: 'ab-muted ab-small' }, '「' + r.query.slice(0, 60) + (r.query.length > 60 ? '…' : '') + '」'),
+            r.hits.length ? r.hits.map((x) => h('div', { key: x.id, style: { marginTop: 3 } }, '· ' + x.text, h('span', { className: 'ab-muted ab-small' }, '  ← ' + (x.why.join('、') || '—') + ' · ' + x.score))) : h('div', { className: 'ab-muted', style: { marginTop: 3 } }, '这次什么都没想起来'))))))
     }
 
     // ═══════════════════════════════════════════════════════════
