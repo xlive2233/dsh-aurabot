@@ -9,6 +9,7 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import { dataDir } from '../core/store.js'
 import { deleteLook } from './persona-look.js'
 import { identityNote, REQUEST_SOURCE_EXPLANATION } from '../chat/identity.js'
+import { codeFenceInstruction } from '../chat/guard.js'
 
 const BUNDLED = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'personas')
 const dir = () => dataDir('personas')
@@ -214,6 +215,9 @@ export function rulesText(kind, cfg, { off = new Set(), extra = [] } = {}) {
   // 请求来源固定解释：private / social / group-owner 各恰好一份；autotelic 不加。
   if (kind !== 'autotelic') {
     common.push(`【本条请求来源·程序校验】${REQUEST_SOURCE_EXPLANATION}`)
+    // 代码围栏 / 戳一戳固定提示：原位于 runtime-context（aurabot-context），迁入常驻规则前缀；
+    // 保留 thinkingGuard 开关：默认（未配置或非 false）带这段，显式 enabled === false 不带。
+    if (cfg.chat?.thinkingGuard?.enabled !== false) common.push(codeFenceInstruction())
   }
   // 身份说明与群聊回复/引用规则：仅 social / group-owner；private 不附加群聊规则。
   if (social) {

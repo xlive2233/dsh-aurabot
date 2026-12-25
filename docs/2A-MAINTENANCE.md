@@ -94,3 +94,45 @@
 - 改动位于 `2a+/main` 派生小分支（`2a+/cache-fixed-prompts`），不要同步到 `2a/main`；本次不 push。
 - 上游升级时复查三处：`groupPrompt` 文本组装、`pushToSession` 来源标签追加点、`rulesText` 固定块归类（private / social / group-owner / autotelic 区分）。若上游在请求体新增固定规则文案，确认它应进常驻规则集而非每轮正文。
 - 回归测试需继续断言：群聊 / 私聊请求体不含 `REQUEST_SOURCE_EXPLANATION` 与身份说明原文；动态标签与时间行仍在；常驻规则固定块恰好一份。
+
+## 代码围栏 / 戳一戳提示迁入常驻缓存前缀（2026-12-25，第三阶段）
+
+### 背景
+
+第二阶段把身份说明、防注入、群回复规则与来源固定解释迁入常驻规则后，`aurabot-context` runtime-context 里仍保留一段固定文案：`codeFenceInstruction()`（`src/chat/guard.js` 导出，提示模型贴代码 / 命令行时用 ``` 围栏包起来；想戳对方就单独写 `<poke>`，不要用方括号写动作）。这段文案不随发言者、话题或配置变化，但 runtime-context 每轮不进缓存前缀，导致它随每轮动态快照重复发送、拖累前缀缓存命中。
+
+按 2A 规则：不常变的固定文案应进常驻 `section`（经同名 `{{variable}}` 进 preset prefix 模板）；本轮只调整注入位置，文案原文、配置键、变量名、模块开关与功能行为均不改。
+
+### 改动
+
+1. `src/chat/hub.js`
+   - `aurabot-context` 的 `parts` 移除 `codeFenceInstruction()` push 及对应注释；`markerInstruction()` 与 `contextProviders` 仍留在该 runtime-context（与具体聊天 / 配置相关，不在本次范围）。
+   - import 不再使用 `codeFenceInstruction`，保留 `guardOutgoing`（出站污染闸仍在 `thinkingGuard` 开启时调用）。
+
+2. `src/persona/personas.js`
+   - 从 `../chat/guard.js` 引入 `codeFenceInstruction`；在 `rulesText()` 既有 `if (kind !== 'autotelic')` 固定块内，按 `cfg.chat?.thinkingGuard?.enabled !== false` 条件把提示加入 private / social / group-owner 常驻规则。
+   - 开关语义与原实现一致：默认（未配置或非 `false`）带这段；显式 `chat.thinkingGuard.enabled === false` 不带。`autotelic` 后台 JSON 工作间与原 `aurabot-context` 不覆盖 autotelic 的语义一致，不加这段。
+   - 固定块与 `REQUEST_SOURCE_EXPLANATION`、身份说明、群回复规则同一层级；位置在固定规则区域，不改变后续工具 / 边界规则顺序。
+
+3. `test/code-fence-instruction-position.test.js`（新增）
+   - 默认配置：private / social / group-owner 常驻规则与注册表 section / 同名 variable 输出各恰好一份围栏与戳一戳提示；autotelic 不含。
+   - `thinkingGuard.enabled === false`：三种聊天 kind 常驻规则都不含提示；autotelic 仍不含。
+   - 真实 hub 路径（createHub + fake-dsh）：私聊主人、群聊普通群友的 `aurabot-context` runtime-context 文本不再含围栏 / 戳一戳提示，对应常驻规则仍带原文。
+   - 重复求值稳定，不产生第二份提示；`cordis.patch.yml` 三套 preset 模板仍插值对应 `aurabot_rules_*` variable。
+
+### 等价覆盖说明
+
+- 提示原文由 `codeFenceInstruction()` 函数返回，`rulesText` 调用函数取原文，不手抄文案；文案本身未改。
+- 出站污染闸（`guardOutgoing`）的开关与行为不变：`thinkingGuard` 关闭时出站闸同样不启用；提示文案只是从动态上下文移到常驻前缀，不新增或移除任何守卫逻辑。
+- 后台 `runSystemTurn` 沿用原有直接 followup 路径，不追加聊天来源标签，也不依赖本次迁移的常驻聊天规则。
+
+### 验证方式
+
+- 远程工作树对改动 JS 文件跑 `node --check`；`npm test`（`node --test test/**/*.test.js`）全量通过：既有 22 项 + 新增 6 项，共 28 项，0 失败。
+- `git diff` 越界审查：仅 `src/chat/hub.js`、`src/persona/personas.js` 与新测试文件；`cordis.patch.yml`、配置 / 设置文件、模块开关、变量名未改动。
+
+### 合并与升级注意
+
+- 改动位于 `2a+/main` 派生小分支（`2a+/cache-fixed-prompts`），不要同步到 `2a/main`。
+- 上游升级时复查三处：`src/chat/hub.js` 的 `aurabot-context` 注册块（确认固定文案未重新塞回 runtime-context）、`src/persona/personas.js` 的 `rulesText()` 固定块归类（private / social / group-owner / autotelic 区分与 thinkingGuard 条件）、`cordis.patch.yml` prefix 模板的 `{{aurabot_rules_*}}` 插值。
+- 回归测试需继续断言：runtime-context（`aurabot-context`）不含围栏 / 戳一戳提示原文；常驻 private / social / group-owner 规则默认各恰好一份；`thinkingGuard.enabled === false` 时常驻规则不含该提示。
