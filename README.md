@@ -24,7 +24,7 @@
 
 - 本仓库是上游 `aureth-labs/dsh-aurabot`（旧仓库名 `dsh-aurabot-qq`）的个人 Fork，Fork 地址：`https://github.com/xlive2233/dsh-aurabot`，当前适配基线对应生产部署的 v1.3.1。
 - 生产插件已按 DSH systemPrompt 2A 规则重构：常驻不变的人格、规则集和工具指引注册为 `section`；运行时动态上下文等易变内容注册为 `context`；用户轮次消息留在请求体（当前本机时间也放本轮请求体尾部，避免每分钟击穿整份 runtime-context）；已有 `section` 只能旧保新追加，不能替换或调整中间顺序。
-- 维护分支：`2a/main` 为与上游对齐的 2A 基线线（当前 `ac453182`），`2a+/main` 为本 Fork 的扩展/优化线（含第一阶段 `a8795852`、第二阶段 `4c5342a0` 与第三阶段代码围栏提示迁移；其后仅追加 README / 维护文档提交）。分支与 Release 名称中的 `2a` 即指这套 systemPrompt 2A 适配。
+- 维护分支：`2a/main` 为与上游对齐的 2A 基线线（当前 `ac453182`），`2a+/main` 为本 Fork 的扩展/优化线（含第一阶段 `a8795852`、第二阶段 `4c5342a0`、第三阶段代码围栏提示迁移与第四阶段 `c22d99a0` 群聊 fresh 提示词；其后仅追加 README / 维护文档提交）。分支与 Release 名称中的 `2a` 即指这套 systemPrompt 2A 适配。
 
 ### 本 Fork 改动记录（上游合并前先看）
 
@@ -33,6 +33,7 @@
 - `a8795852`（第一阶段）：把「当前本机时间」行从 DSH runtime-context 挪到每轮 QQ 请求体。上游更新时重点核对 `src/chat/time-context.js`（`currentTimeLine()`）、`src/chat/hub.js`（`pushToSession()`、`runSystemTurn()`）和 `src/prompt/registry.js`（`registerTimeContext` 保留但运行期不再调用）。
 - `4c5342a0`（第二阶段）：把私聊/群聊的来源校验固定解释（请求体只留动态身份标签）、固定发言身份、防注入提示和回复/`<reply:编号>`/`<at:QQ号>` 规则迁入常驻规则集（缓存前缀）。上游更新时重点核对 `src/chat/identity.js`（`REQUEST_SOURCE_EXPLANATION` 与动态标签）、`src/persona/personas.js`（固定身份/防注入/回复规则进入常驻规则）、`src/chat/hub.js`（`groupPrompt()` 不再拼固定段）。
 - 第三阶段（代码围栏 / 戳一戳提示迁入常驻规则）：`codeFenceInstruction()`（贴代码用 ``` 围栏、想戳对方单独写 `<poke>`）从 `src/chat/hub.js` 的 `aurabot-context` runtime-context parts 迁入 `src/persona/personas.js` 的 `rulesText()` 常驻规则（`aurabot:rules-private / social / group-owner` section 与同名 `{{aurabot_rules_*}}` variable 前缀）；保留 `chat.thinkingGuard.enabled !== false` 开关语义（默认带、显式 `false` 不带），`autotelic` 后台工作间不加。上游更新时重点核对 `src/chat/hub.js` 的 `aurabot-context` 注册块、`src/persona/personas.js` 的 `rulesText()` 固定块归类与 `cordis.patch.yml` 的 prefix 模板。
+- `c22d99a0`（第四阶段）：群聊 `groupPrompt()` 每轮只发本轮 fresh 消息，不再把最近 8 条已 fed 的 `older` 拼成「之前在聊」历史块（与 DSH 会话历史重复）；`older` 只保留给 `sameNameNote` 判重，`contextEntryIds` 只含实际进入本轮提示词的 fresh。上游更新时重点核对 `src/chat/hub.js` 的 `groupPrompt()`（动态文本组装与返回的 `contextEntryIds`）；本次只改这一函数的最小范围，不触碰 2A section/context 注册、配置、人格、规则与模块。
 - 合并上游前请先按 tag 做 diff，对照上述文件、函数和 `docs/2A-MAINTENANCE.md` 逐项审计；遇到冲突需重新做 2A 归类、`node --check` 和全量 `node --test` 后再部署，不整包覆盖 Fork。
 
 #### 测试与部署结果（2026-12-25）
@@ -40,6 +41,13 @@
 - 测试：全量 `node --test` 28/28 通过（第二阶段 22 项 + 本次新增 6 项代码围栏位置回归）。
 - 部署：生产环境已于 2026-12-25 02:38:34 完成部署，状态 active；部署前备份位于 `/home/ubuntu/.dsh/backups/aurabot-cache-fixed-20261225-023810`。
 - 同步：GitHub `2a+/main` 已包含 `4c5342a0`（README 文档提交在其上追加），未发布新 Release。
+
+#### 测试与部署结果（2026-12-25 第四阶段）
+
+- 测试：`node --check src/chat/hub.js` 通过；全量 `node --test` 30/30 通过（原 28 项 + 新增 2 项群聊 fresh / 重名判重回归）。
+- 部署：生产环境已于 2026-12-25 22:53:44 完成部署，`dsh.service` 状态 active；仅替换 `node_modules/dsh-aurabot-qq` 的 `src/chat/hub.js` 与新增测试文件，未动 `plugins-data/aurabot`；部署前备份位于 `/home/ubuntu/.dsh/backups/aurabot-group-prompt-fresh-20261225-225337`。
+- 请求体核对：重启后真实群聊请求（2026-12-25 22:59）只含本轮 1 条 fresh（编号 `[1]`），不含「之前在聊」历史块，`contextEntryIds` 仅 1 个；`sameNameNote` 重名判重回归测试通过。
+- 同步：本地 `2a+/main` 已快进并包含 `c22d99a0` 与本次 README 文档提交；推送 GitHub 后与远端同步，未发布新 Release。
 
 ### 目的
 
