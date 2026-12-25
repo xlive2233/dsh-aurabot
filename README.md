@@ -35,6 +35,7 @@
 - `048a25c9`（`2a+/main 迭代 2026-12-25-3` · 代码围栏 / 戳一戳提示迁入常驻规则）：`codeFenceInstruction()`（贴代码用 ``` 围栏、想戳对方单独写 `<poke>`）从 `src/chat/hub.js` 的 `aurabot-context` runtime-context parts 迁入 `src/persona/personas.js` 的 `rulesText()` 常驻规则（`aurabot:rules-private / social / group-owner` section 与同名 `{{aurabot_rules_*}}` variable 前缀）；保留 `chat.thinkingGuard.enabled !== false` 开关语义（默认带、显式 `false` 不带），`autotelic` 后台工作间不加。上游更新时重点核对 `src/chat/hub.js` 的 `aurabot-context` 注册块、`src/persona/personas.js` 的 `rulesText()` 固定块归类与 `cordis.patch.yml` 的 prefix 模板。
 - `c22d99a0`（`2a+/main 迭代 2026-12-25-4` · 群聊 fresh 提示词去重）：群聊 `groupPrompt()` 每轮只发本轮 fresh 消息，不再把最近 8 条已 fed 的 `older` 拼成「之前在聊」历史块（与 DSH 会话历史重复）；`older` 只保留给 `sameNameNote` 判重，`contextEntryIds` 只含实际进入本轮提示词的 fresh。上游更新时重点核对 `src/chat/hub.js` 的 `groupPrompt()`（动态文本组装与返回的 `contextEntryIds`）；本次只改这一函数的最小范围，不触碰 2A section/context 注册、配置、人格、规则与模块。
 - `19f9ef9c`（`2a+/main 迭代 2026-12-25-5` · 记忆页待整理流水按钮 DOM 修复）：`client/client.js` 的 `MemoryBacklog` 不再使用共享 `Btn` 的 spinner 子节点切换；改用本区块普通 button，只改 `disabled` 与文案，提示/错误/数据容器常驻并用 `display` 切换内容，避免刷新成功时同时挂载/卸载相邻节点触发 `removeChild` 报错。上游更新时重点核对 `client/client.js` 的 `MemoryBacklog()`；本次只改该组件，不触碰共享 `Btn`、后端接口与记忆数据。
+- `95ac124e`（`2a+/main 迭代 2026-12-25-6` · 共享 Btn 与记忆页刷新节点稳定化）：根因在共享 `Btn` 点击时以 `busy ? [spinner, 文案] : children` 切换子节点，React 对文本节点执行 `removeChild`；现固定挂载 spinner 文本容器与内容容器，仅切换 `display`（可见内容用 `contents` 保持原 flex 排布，隐藏用 `none`），不改 `.ab-btn` 样式语义。同时把记忆页 `MemoryPlatforms`、`PersonaGraph`、`RecallLog` 刷新时条件挂载/卸载列表改为常驻容器 + `display`；`MemoryBacklog` 保持迭代 5 的稳定结构。上游更新时重点核对 `client/client.js` 的 `Btn()` 及上述三个组件；本次只改该文件局部范围，不改后端与记忆数据。
 - 合并上游前请先按 tag 做 diff，对照上述文件、函数和 `docs/2A-MAINTENANCE.md` 逐项审计；遇到冲突需重新做 2A 归类、`node --check` 和全量 `node --test` 后再部署，不整包覆盖 Fork。
 
 #### 测试与部署结果（2026-12-25 · 代码围栏 / 戳一戳提示部署）
@@ -56,6 +57,13 @@
 - 部署：生产环境已于 2026-12-25 23:32:01 完成替换并重启，`dsh.service` 状态 active；仅替换 `node_modules/dsh-aurabot-qq/client/client.js`，未动 `plugins-data/aurabot`；部署前备份位于 `/home/ubuntu/.dsh/backups/aurabot-memory-backlog-dom-20261225-233157`。
 - 验证：重启后网页实际返回的插件脚本包含新 `MemoryBacklog` 代码；`/aurabot/api/memory/backlog` 本地探测返回 `ok: true`；远程无可用浏览器/自动化，页面点击验证待用户在记忆页确认。
 - 同步：GitHub `2a+/main` 包含 `19f9ef9c`；本次 README 迭代记录在后续文档提交中同步，未发布新 Release。
+
+#### 测试与部署结果（2026-12-25 · 共享 Btn / 记忆页刷新节点修复）
+
+- 测试：`node --check client/client.js` 通过；全量 `node --test` 30/30 通过；保留原 CRLF，diff 仅 `Btn` 与记忆页三个刷新卡片的局部范围，`MemoryBacklog` 未再改动。
+- 部署：生产环境已于 2026-12-25 23:45 完成替换并重启，`dsh.service` 状态 active；仅替换 `node_modules/dsh-aurabot-qq/client/client.js`，未动 `plugins-data/aurabot`；部署前备份位于 `/home/ubuntu/.dsh/backups/aurabot-shared-btn-stable-20261225-234501`。
+- 验证：重启后网页实际返回的插件脚本包含 `ab-btn-busy` / `ab-btn-label` 与三个卡片的常驻容器代码；`/aurabot/api/memory/backlog`、`/aurabot/api/memory/platforms`、`/aurabot/api/memory/recalls?limit=10` 本地探测均返回 HTTP 200（backlog `ok: true`）；远程无可用浏览器/自动化，页面点击验证待用户在记忆页确认。
+- 同步：GitHub `2a+/main` 包含 `95ac124e`；本次 README 迭代记录在后续文档提交中同步，未发布新 Release。
 
 ### 目的
 
