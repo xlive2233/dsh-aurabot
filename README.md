@@ -28,12 +28,13 @@
 
 ### 本 Fork 改动记录（2a+/main 迭代备注，上游合并前先看）
 
-以下为 2026-12-25 在本 Fork 扩展线 `2a+/main` 上的内部版本迭代备注，记录提示词注入位置 / 缓存前缀优化（迭代编号仅作本 Fork 内部备注，不是上游版本号）。原则：只调整提示词注入位置，不改变插件功能、设置项、配置键、变量名、人格与规则的可编辑性及原文语义；详细维护说明见 [2A 适配维护说明](docs/2A-MAINTENANCE.md)。
+以下为 2026-12-25 在本 Fork 扩展线 `2a+/main` 上的内部版本迭代备注，记录提示词注入位置 / 缓存前缀优化与局部修复（迭代编号仅作本 Fork 内部备注，不是上游版本号）。原则：只调整提示词注入位置，不改变插件功能、设置项、配置键、变量名、人格与规则的可编辑性及原文语义；详细维护说明见 [2A 适配维护说明](docs/2A-MAINTENANCE.md)。
 
 - `a8795852`（`2a+/main 迭代 2026-12-25-1` · 时间注入位置调整）：把「当前本机时间」行从 DSH runtime-context 挪到每轮 QQ 请求体。上游更新时重点核对 `src/chat/time-context.js`（`currentTimeLine()`）、`src/chat/hub.js`（`pushToSession()`、`runSystemTurn()`）和 `src/prompt/registry.js`（`registerTimeContext` 保留但运行期不再调用）。
 - `4c5342a0`（`2a+/main 迭代 2026-12-25-2` · 固定提示词迁入常驻前缀）：把私聊/群聊的来源校验固定解释（请求体只留动态身份标签）、固定发言身份、防注入提示和回复/`<reply:编号>`/`<at:QQ号>` 规则迁入常驻规则集（缓存前缀）。上游更新时重点核对 `src/chat/identity.js`（`REQUEST_SOURCE_EXPLANATION` 与动态标签）、`src/persona/personas.js`（固定身份/防注入/回复规则进入常驻规则）、`src/chat/hub.js`（`groupPrompt()` 不再拼固定段）。
 - `048a25c9`（`2a+/main 迭代 2026-12-25-3` · 代码围栏 / 戳一戳提示迁入常驻规则）：`codeFenceInstruction()`（贴代码用 ``` 围栏、想戳对方单独写 `<poke>`）从 `src/chat/hub.js` 的 `aurabot-context` runtime-context parts 迁入 `src/persona/personas.js` 的 `rulesText()` 常驻规则（`aurabot:rules-private / social / group-owner` section 与同名 `{{aurabot_rules_*}}` variable 前缀）；保留 `chat.thinkingGuard.enabled !== false` 开关语义（默认带、显式 `false` 不带），`autotelic` 后台工作间不加。上游更新时重点核对 `src/chat/hub.js` 的 `aurabot-context` 注册块、`src/persona/personas.js` 的 `rulesText()` 固定块归类与 `cordis.patch.yml` 的 prefix 模板。
 - `c22d99a0`（`2a+/main 迭代 2026-12-25-4` · 群聊 fresh 提示词去重）：群聊 `groupPrompt()` 每轮只发本轮 fresh 消息，不再把最近 8 条已 fed 的 `older` 拼成「之前在聊」历史块（与 DSH 会话历史重复）；`older` 只保留给 `sameNameNote` 判重，`contextEntryIds` 只含实际进入本轮提示词的 fresh。上游更新时重点核对 `src/chat/hub.js` 的 `groupPrompt()`（动态文本组装与返回的 `contextEntryIds`）；本次只改这一函数的最小范围，不触碰 2A section/context 注册、配置、人格、规则与模块。
+- `19f9ef9c`（`2a+/main 迭代 2026-12-25-5` · 记忆页待整理流水按钮 DOM 修复）：`client/client.js` 的 `MemoryBacklog` 不再使用共享 `Btn` 的 spinner 子节点切换；改用本区块普通 button，只改 `disabled` 与文案，提示/错误/数据容器常驻并用 `display` 切换内容，避免刷新成功时同时挂载/卸载相邻节点触发 `removeChild` 报错。上游更新时重点核对 `client/client.js` 的 `MemoryBacklog()`；本次只改该组件，不触碰共享 `Btn`、后端接口与记忆数据。
 - 合并上游前请先按 tag 做 diff，对照上述文件、函数和 `docs/2A-MAINTENANCE.md` 逐项审计；遇到冲突需重新做 2A 归类、`node --check` 和全量 `node --test` 后再部署，不整包覆盖 Fork。
 
 #### 测试与部署结果（2026-12-25 · 代码围栏 / 戳一戳提示部署）
@@ -48,6 +49,13 @@
 - 部署：生产环境已于 2026-12-25 22:53:44 完成部署，`dsh.service` 状态 active；仅替换 `node_modules/dsh-aurabot-qq` 的 `src/chat/hub.js` 与新增测试文件，未动 `plugins-data/aurabot`；部署前备份位于 `/home/ubuntu/.dsh/backups/aurabot-group-prompt-fresh-20261225-225337`。
 - 请求体核对：重启后真实群聊请求（2026-12-25 22:59）只含本轮 1 条 fresh（编号 `[1]`），不含「之前在聊」历史块，`contextEntryIds` 仅 1 个；`sameNameNote` 重名判重回归测试通过。
 - 同步：GitHub `2a+/main` 已包含 `c22d99a0`；本次 README 迭代记录在后续文档提交中同步，未发布新 Release。
+
+#### 测试与部署结果（2026-12-25 · 记忆页待整理流水 DOM 修复）
+
+- 测试：`node --check client/client.js` 通过；全量 `node --test` 30/30 通过；保留原 CRLF，改动仅 `MemoryBacklog()` 局部范围。
+- 部署：生产环境已于 2026-12-25 23:32:01 完成替换并重启，`dsh.service` 状态 active；仅替换 `node_modules/dsh-aurabot-qq/client/client.js`，未动 `plugins-data/aurabot`；部署前备份位于 `/home/ubuntu/.dsh/backups/aurabot-memory-backlog-dom-20261225-233157`。
+- 验证：重启后网页实际返回的插件脚本包含新 `MemoryBacklog` 代码；`/aurabot/api/memory/backlog` 本地探测返回 `ok: true`；远程无可用浏览器/自动化，页面点击验证待用户在记忆页确认。
+- 同步：GitHub `2a+/main` 包含 `19f9ef9c`；本次 README 迭代记录在后续文档提交中同步，未发布新 Release。
 
 ### 目的
 
