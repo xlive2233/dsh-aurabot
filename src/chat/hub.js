@@ -3193,6 +3193,7 @@ export function createHub({ dsh, getConfig, log, onebot, outbox, stickers, tts, 
     const buf = (groupBuf.get(chat.groupId) || []).filter(x => !x.inputRejected)
     // 时间戳可能同一毫秒：直接取上一轮之后的消息，避免紧接着到达的消息丢失。
     const fresh = buf.filter((x) => !x.fed).slice(-20)
+    // 历史只用于同名判重（sameNameNote），不再拼进每轮提示词，避免与 DSH 会话历史重复。
     const older = buf.filter((x) => x.fed).slice(-8)
     // 这一段里还没转完的群语音：等它一下，免得交给她时那条只有空正文（#197）
     const pendingVoices = fresh.filter((x) => x.voicePromise && !x.voiceText).map((x) => x.voicePromise)
@@ -3232,9 +3233,9 @@ export function createHub({ dsh, getConfig, log, onebot, outbox, stickers, tts, 
       : '（有人在叫你，看完这一段再回；不是主人又不想理，就只回 [沉默]）'
     // 第二阶段缓存优化：身份说明、防注入句、群聊回复/引用规则与请求来源固定解释都迁入常驻规则
     // （rulesText 的 section / {{aurabot_rules_social}}、{{aurabot_rules_group_owner}} 插值前缀）；
-    // 这里只保留动态内容：同名提示、群记录、编号、插话提示与媒体说明。固定文案每轮不再重发。
+    // 这里只保留动态内容：同名提示、本轮新消息、编号、插话提示与媒体说明。固定文案每轮不再重发。
+    // older 只传给 sameNameNote 判重，不再拼成「之前在聊」历史块——DSH 会话历史里已有这些消息。
     const text = sameNameNote([...older, ...fresh]) + '\n' +
-      (older.length ? `【群聊 ${name}】之前在聊：\n${older.map(line).join('\n')}\n\n` : '') +
       `【群聊 ${name}】刚才新说的（${fresh.length} 条）${hint}\n${numbered.join('\n')}`
     // 引用里的图 / 表情包：有空位就带上（最多 2 张）。走和这一段图片同一个路由：
     // 聊天模型能看图就交附件，配了识图模型就先换成描述（群聊这条路径不能漏传 route）
@@ -3277,7 +3278,7 @@ export function createHub({ dsh, getConfig, log, onebot, outbox, stickers, tts, 
     }
     const archiveMessages = fresh.filter(x => x.text).map(x => ({ role: 'user', text: x.text,
       speakerId: String(x.uid || ''), at: x.t, id: x.mid && x.mid !== '0' ? 'qq:' + chat.groupId + ':' + x.mid : randomUUID() }))
-    return { contextEntryIds: [...older, ...fresh].map(x => x.contextEntryId ||= randomUUID()), text: text + mediaNote, query, speakers, replyRefs: refs, autoReply: pickAutoReply(fresh), directRequester: pickDirectRequester(fresh), images: [...quotedImages, ...extraImages], archiveMessages, freshCount: fresh.length }
+    return { contextEntryIds: fresh.map(x => x.contextEntryId ||= randomUUID()), text: text + mediaNote, query, speakers, replyRefs: refs, autoReply: pickAutoReply(fresh), directRequester: pickDirectRequester(fresh), images: [...quotedImages, ...extraImages], archiveMessages, freshCount: fresh.length }
   }
 
   /** 群聊这一段里别人发的图：按时间顺序最多取 2 张交给识图模型，拼成一句话。 */
