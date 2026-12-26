@@ -56,6 +56,9 @@
     "config.example.json",
     "docs/2A-MAINTENANCE.md"
   ],
+  "dependencies": {
+    "js-yaml": "^4.1.0"
+  },
   "optionalDependencies": {
     "onnxruntime-node": "^1.20.0"
   },
