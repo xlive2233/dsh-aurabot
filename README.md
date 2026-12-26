@@ -36,6 +36,7 @@
 - `c22d99a0`（`2a+/main 迭代 2026-12-25-4` · 群聊 fresh 提示词去重）：群聊 `groupPrompt()` 每轮只发本轮 fresh 消息，不再把最近 8 条已 fed 的 `older` 拼成「之前在聊」历史块（与 DSH 会话历史重复）；`older` 只保留给 `sameNameNote` 判重，`contextEntryIds` 只含实际进入本轮提示词的 fresh。上游更新时重点核对 `src/chat/hub.js` 的 `groupPrompt()`（动态文本组装与返回的 `contextEntryIds`）；本次只改这一函数的最小范围，不触碰 2A section/context 注册、配置、人格、规则与模块。
 - `19f9ef9c`（`2a+/main 迭代 2026-12-25-5` · 记忆页待整理流水按钮 DOM 修复）：`client/client.js` 的 `MemoryBacklog` 不再使用共享 `Btn` 的 spinner 子节点切换；改用本区块普通 button，只改 `disabled` 与文案，提示/错误/数据容器常驻并用 `display` 切换内容，避免刷新成功时同时挂载/卸载相邻节点触发 `removeChild` 报错。上游更新时重点核对 `client/client.js` 的 `MemoryBacklog()`；本次只改该组件，不触碰共享 `Btn`、后端接口与记忆数据。
 - `95ac124e`（`2a+/main 迭代 2026-12-25-6` · 共享 Btn 与记忆页刷新节点稳定化）：根因在共享 `Btn` 点击时以 `busy ? [spinner, 文案] : children` 切换子节点，React 对文本节点执行 `removeChild`；现固定挂载 spinner 文本容器与内容容器，仅切换 `display`（可见内容用 `contents` 保持原 flex 排布，隐藏用 `none`），不改 `.ab-btn` 样式语义。同时把记忆页 `MemoryPlatforms`、`PersonaGraph`、`RecallLog` 刷新时条件挂载/卸载列表改为常驻容器 + `display`；`MemoryBacklog` 保持迭代 5 的稳定结构。上游更新时重点核对 `client/client.js` 的 `Btn()` 及上述三个组件；本次只改该文件局部范围，不改后端与记忆数据。
+- `cf3921d1`（`2a+/main 迭代 2026-12-26-1` · 预设编辑模块）：新增内置模块「预设」（`src/modules/presets/index.js`、`src/modules/presets/panel.js`），注册进 `src/modules/index.js` 的 `BUILTINS`，`package.json` 增加 `js-yaml` 依赖。只管理 `preset-aurabot-*`：面板列出 Aurabot 预设、YAML 文本编辑、保存前校验（含 `!!js` 表达式往返保留、id 不可改）、保存/恢复默认/从备份恢复前自动备份旧预设与 DSH profile patch 到 `plugins-data/aurabot/modules-data/presets/`；持久化走 DSH 自带 `configEditor.edit` 写入 profile 的 `cordis.patch.yml` 并热更新，不改 DSH 本体、不碰其它预设，插件升级不覆盖 profile patch。上游更新时重点核对 `src/modules/presets/index.js`、`src/modules/presets/panel.js`、`src/modules/index.js`、`package.json` 以及 `cordis.patch.yml` 中 6 个 `preset-aurabot-*` 行。
 - 合并上游前请先按 tag 做 diff，对照上述文件、函数和 `docs/2A-MAINTENANCE.md` 逐项审计；遇到冲突需重新做 2A 归类、`node --check` 和全量 `node --test` 后再部署，不整包覆盖 Fork。
 
 #### 测试与部署结果（2026-12-25 · 代码围栏 / 戳一戳提示部署）
@@ -64,6 +65,13 @@
 - 部署：生产环境已于 2026-12-25 23:45 完成替换并重启，`dsh.service` 状态 active；仅替换 `node_modules/dsh-aurabot-qq/client/client.js`，未动 `plugins-data/aurabot`；部署前备份位于 `/home/ubuntu/.dsh/backups/aurabot-shared-btn-stable-20261225-234501`。
 - 验证：重启后网页实际返回的插件脚本包含 `ab-btn-busy` / `ab-btn-label` 与三个卡片的常驻容器代码；`/aurabot/api/memory/backlog`、`/aurabot/api/memory/platforms`、`/aurabot/api/memory/recalls?limit=10` 本地探测均返回 HTTP 200（backlog `ok: true`）；远程无可用浏览器/自动化，页面点击验证待用户在记忆页确认。
 - 同步：GitHub `2a+/main` 包含 `95ac124e`；本次 README 迭代记录在后续文档提交中同步，未发布新 Release。
+
+#### 测试与部署结果（2026-12-26 · 预设编辑模块）
+
+- 测试：隔离目录 `/home/ubuntu/aurabot-isolated-presets-20261226-235817` 中 `node --check src/modules/presets/index.js`、`node --check src/modules/index.js` 通过；全量 `node --test` 55/55 通过（新增预设模块 18 项、面板契约 5 项）。
+- 部署：生产环境已于 2026-12-26 23:58:52 完成替换并重启，`dsh.service` 状态 active；仅复制 `src/modules/presets/index.js`、`src/modules/presets/panel.js`、`src/modules/index.js`、`package.json` 到生产插件目录，未改生产插件 `cordis.patch.yml` 与 `plugins-data/aurabot` 运行数据；部署前备份位于 `/home/ubuntu/.dsh/backups/aurabot-presets-20261226-235852`（含旧插件目录、profile `cordis.patch.yml` 副本与 sha256）。
+- 验证：`/aurabot/api/presets/list` 返回 6 个 `preset-aurabot-*`；`/aurabot/api/presets/get?id=preset-aurabot-private` 返回 YAML 并保留 `!!js`；非法内容保存返回 `ok:false` 且 profile patch sha256 不变；对 private 预设描述做无害修改后保存成功、自动生成 `.yaml` 与 `.profile-patch.yml` 备份、profile patch 仅追加目标行完整 override；恢复默认后 profile patch sha256 回到基线 `963ba3035f9b160e90b9e6941e3881b25dd4cd04a6b174b83b373da5cd623a14`、备份数 2；随后清理本次验证产生的模块数据目录，列表恢复 backupCount 0。`/aurabot/api/modules` 中 `presets` 为 `running: builtin`，`/aurabot/api/modules/panel?id=presets` 返回新面板源码。远程无可用浏览器，页面点击验证待用户在面板确认。
+- 同步：GitHub `2a+/main` 包含 `cf3921d1`；本次 README 迭代记录在后续文档提交中同步，未发布新 Release。
 
 ### 目的
 
